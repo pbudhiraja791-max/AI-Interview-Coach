@@ -75,17 +75,17 @@ export default function CircularProgress({
       {/* Center text */}
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         {showPercentage && (
-          <span className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-mono">
+          <span className="text-3xl font-bold tracking-tight text-white">
             {value}%
           </span>
         )}
         {label && (
-          <span className="text-[11px] font-medium text-slate-300 -mt-0.5">
+          <span className="text-[11px] font-medium text-slate-400 mt-0.5">
             {label}
           </span>
         )}
         {sublabel && (
-          <span className="text-[9px] text-sky-400/80 font-mono">
+          <span className="text-[10px] text-sky-300/80 mt-0.5">
             {sublabel}
           </span>
         )}

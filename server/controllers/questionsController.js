@@ -87,8 +87,16 @@ export async function practiceAnswer(req, res) {
       interviewType: "Technical"
     }, customApiKey);
 
-    // Award XP if authenticated
+    // Record practice attempt & award XP if authenticated
     if (req.user && req.user._id) {
+      db.savePracticeAttempt({
+        userId: req.user._id,
+        topic: topic || "Technical",
+        difficulty: difficulty || "Medium",
+        questionText,
+        score: evaluation?.score || 7
+      });
+
       const user = await db.findUserById(req.user._id);
       if (user) {
         await db.updateUser(user._id, { xp: (user.xp || 0) + 20 });

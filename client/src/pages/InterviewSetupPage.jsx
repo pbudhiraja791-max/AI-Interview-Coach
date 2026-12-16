@@ -1,25 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useInterview } from '../context/InterviewContext.jsx';
-import {
-  Bot,
-  Sparkles,
-  Sliders,
-  Clock,
-  HelpCircle,
-  MessageSquare,
-  Zap,
-  ShieldCheck,
-  Check,
-  ArrowRight
-} from 'lucide-react';
-import Badge from '../components/common/Badge.jsx';
+import { useSpaNavigate } from '../utils/useSpaNavigate.js';
+import { Check, ChevronRight } from 'lucide-react';
 
 export default function InterviewSetupPage() {
   const { user } = useAuth();
   const { startInterview, isAiThinking } = useInterview();
-  const navigate = useNavigate();
+  const spaNavigate = useSpaNavigate();
 
   const [role, setRole] = useState(user?.targetRole || 'Full Stack Developer');
   const [interviewType, setInterviewType] = useState('Technical');
@@ -30,26 +18,23 @@ export default function InterviewSetupPage() {
   const [totalQuestions, setTotalQuestions] = useState(5);
 
   const interviewTypes = [
-    { id: 'Technical', title: 'Technical Round', desc: 'Core languages, data structures, databases, and system internals.' },
-    { id: 'Behavioral', title: 'Behavioral (STAR)', desc: 'Conflict resolution, leadership, failure recovery & STAR evaluation.' },
-    { id: 'HR', title: 'HR & Culture Fit', desc: 'Introductions, motivations, company alignment, and career aspirations.' },
-    { id: 'Job-Specific', title: 'Job-Specific Simulation', desc: 'Questions customized to the responsibilities of your target job description.' },
-    { id: 'Mixed', title: 'Mixed Comprehensive', desc: 'Balanced combination of technical depth and behavioral questions.' }
+    { id: 'Technical', title: 'Technical Round', desc: 'Languages, data structures, SQL, and architecture.' },
+    { id: 'Behavioral', title: 'Behavioral (STAR)', desc: 'Ownership, teamwork, conflict resolution, and growth.' },
+    { id: 'HR', title: 'HR & Fit', desc: 'Background, motivation, and role alignment.' },
+    { id: 'Mixed', title: 'Mixed Round', desc: 'Balanced technical and behavioral practice.' },
   ];
 
   const difficulties = [
-    { id: 'Adaptive', title: 'Adaptive Engine (Recommended)', desc: 'Dynamically scales from Level 1 to 3 based on your answer depth.' },
-    { id: 'Easy', title: 'Foundations (Easy)', desc: 'Standard definitions, core concepts, and basic use cases.' },
-    { id: 'Medium', title: 'Standard (Medium)', desc: 'Industry-standard mid-level engineering interview bar.' },
-    { id: 'Hard', title: 'Bar Raiser (Hard)', desc: 'High-concurrency edge cases, distributed scaling & internal memory trade-offs.' }
+    { id: 'Adaptive', title: 'Adaptive (Recommended)', desc: 'Adjusts naturally based on your answers.' },
+    { id: 'Easy', title: 'Foundations', desc: 'Core concepts and straightforward prompts.' },
+    { id: 'Medium', title: 'Standard', desc: 'Typical mid-level interview depth.' },
+    { id: 'Hard', title: 'Deep Dive', desc: 'Edge cases, trade-offs, and scale.' },
   ];
 
   const personalities = [
-    { id: 'Professional', title: 'Professional & Objective', desc: 'Standard senior engineering hiring bar.' },
-    { id: 'Friendly', title: 'Friendly & Supportive', desc: 'Encouraging tone with constructive scaffolding.' },
-    { id: 'Technical Expert', title: 'Technical Specialist', desc: 'Focuses strictly on low-level system performance and architectural trade-offs.' },
-    { id: 'Strict', title: 'Strict & Direct', desc: 'Concise, high-expectation evaluation with direct feedback.' },
-    { id: 'Stress Interviewer', title: 'Stress & Pressure Mode', desc: 'Challenging follow-ups probing edge-case stability under pressure.' }
+    { id: 'Professional', title: 'Balanced', desc: 'Clear, realistic interview tone.' },
+    { id: 'Friendly', title: 'Supportive', desc: 'Warm guidance and helpful hints.' },
+    { id: 'Strict', title: 'Direct', desc: 'Concise probing with high expectations.' },
   ];
 
   const handleStart = async (e) => {
@@ -61,212 +46,182 @@ export default function InterviewSetupPage() {
       personality,
       rigor,
       durationMinutes,
-      totalQuestions
+      totalQuestions,
     });
-    navigate(`/interview/${interview._id}`);
+    spaNavigate(`/interview/${interview._id}`);
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8 relative">
-      {/* Background celestial ambient flare */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-sky-500/5 blur-[120px] pointer-events-none" />
+    <div className="max-w-4xl mx-auto px-5 sm:px-8 py-10 sm:py-12 space-y-8 relative">
+      <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-[680px] h-[220px] bg-sky-500/[0.06] blur-[110px]" />
 
-      {/* Header */}
-      <div className="space-y-1.5 border-b border-white/[0.08] pb-5 relative z-10">
-        <div className="flex items-center gap-2">
-          <Badge variant="primary">Simulation Configurator</Badge>
-          <span className="text-xs text-slate-400">Step 1 of 2</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-          Configure Your Mock Interview
+      {/* Clean Header */}
+      <section className="hero-reveal-item space-y-2">
+        <p className="text-xs font-medium text-sky-300/85">Mock Interview</p>
+        <h1 className="display-headline text-3xl sm:text-4xl font-bold text-white">
+          Set Up Your Session
         </h1>
-        <p className="text-xs sm:text-sm text-slate-400">
-          Customize your interview type, interviewer persona, difficulty mode, question count, and duration.
+        <p className="text-sm text-slate-400">
+          Choose your role, round style, and pace before starting.
         </p>
-      </div>
+      </section>
 
-      <form onSubmit={handleStart} className="space-y-8 relative z-10">
-        {/* 1. Target Role */}
-        <div className="p-6 sm:p-7 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] space-y-3 backdrop-blur-2xl shadow-xl">
-          <label className="text-sm font-semibold text-white flex items-center gap-2">
-            <Bot className="w-4 h-4 text-sky-400" />
-            Target Engineering Role
-          </label>
+      <form onSubmit={handleStart} className="space-y-6">
+        {/* Target Role */}
+        <section className="hero-reveal-item p-6 sm:p-7 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-3">
+          <label className="text-sm font-medium text-slate-200 block">Target Role</label>
           <input
             type="text"
             required
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            placeholder="e.g. Full Stack Developer, Backend Engineer, React Specialist"
-            className="w-full p-3.5 rounded-2xl bg-[#030712] border border-white/10 text-slate-100 text-xs sm:text-sm focus:outline-none focus:border-sky-400/60 font-medium"
+            placeholder="e.g. Full Stack Developer, Backend Engineer, Product Manager"
+            className="w-full px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-slate-100 text-xs sm:text-sm focus:outline-none focus:border-sky-400/50"
           />
-        </div>
+        </section>
 
-        {/* 2. Interview Type */}
-        <div className="p-6 sm:p-7 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] space-y-4 backdrop-blur-2xl shadow-xl">
-          <label className="text-sm font-semibold text-white flex items-center gap-2">
-            <Zap className="w-4 h-4 text-sky-400" />
-            Select Interview Type
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {interviewTypes.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setInterviewType(t.id)}
-                className={`p-4 rounded-2xl text-left border transition-all flex flex-col justify-between ${
-                  interviewType === t.id
-                    ? 'bg-sky-500/15 border-sky-400/40 text-white shadow-[0_0_20px_rgba(56,189,248,0.25)]'
-                    : 'bg-[#030712] border-white/10 text-slate-300 hover:border-white/20'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-xs text-white">{t.title}</span>
-                    {interviewType === t.id && <Check className="w-4 h-4 text-sky-400 shrink-0" />}
-                  </div>
-                  <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{t.desc}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 3. Difficulty Mode */}
-        <div className="p-6 sm:p-7 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] space-y-4 backdrop-blur-2xl shadow-xl">
-          <label className="text-sm font-semibold text-white flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-sky-400" />
-            Difficulty Mode
-          </label>
+        {/* Round Type */}
+        <section className="hero-reveal-item p-6 sm:p-7 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-4">
+          <p className="text-sm font-medium text-slate-200">Round Type</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {difficulties.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setDifficulty(d.id)}
-                className={`p-4 rounded-2xl text-left border transition-all flex items-center justify-between ${
-                  difficulty === d.id
-                    ? 'bg-sky-500/15 border-sky-400/40 text-white shadow-[0_0_20px_rgba(56,189,248,0.25)]'
-                    : 'bg-[#030712] border-white/10 text-slate-300 hover:border-white/20'
-                }`}
-              >
-                <div>
-                  <span className="font-semibold text-xs text-white">{d.title}</span>
-                  <p className="text-[11px] text-slate-400 mt-0.5">{d.desc}</p>
-                </div>
-                {difficulty === d.id && <Check className="w-4 h-4 text-sky-400 shrink-0 ml-2" />}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 4. Interviewer Personality */}
-        <div className="p-6 sm:p-7 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] space-y-4 backdrop-blur-2xl shadow-xl">
-          <label className="text-sm font-semibold text-white flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-sky-400" />
-            Interviewer Personality
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {personalities.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setPersonality(p.id)}
-                className={`p-4 rounded-2xl text-left border transition-all flex flex-col justify-between ${
-                  personality === p.id
-                    ? 'bg-sky-500/15 border-sky-400/40 text-white shadow-[0_0_20px_rgba(56,189,248,0.25)]'
-                    : 'bg-[#030712] border-white/10 text-slate-300 hover:border-white/20'
-                }`}
-              >
-                <div>
+            {interviewTypes.map((t) => {
+              const active = interviewType === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setInterviewType(t.id)}
+                  className={`p-4 rounded-2xl text-left border transition-all cursor-pointer ${
+                    active
+                      ? 'bg-sky-500/[0.12] border-sky-400/35 text-white'
+                      : 'bg-white/[0.02] border-white/[0.06] text-slate-300 hover:bg-white/[0.05]'
+                  }`}
+                >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-xs text-white">{p.title}</span>
-                    {personality === p.id && <Check className="w-4 h-4 text-sky-400 shrink-0" />}
+                    <span className="font-medium text-xs sm:text-sm text-white">{t.title}</span>
+                    {active && <Check className="w-4 h-4 text-sky-300 shrink-0" />}
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">{p.desc}</p>
-                </div>
-              </button>
-            ))}
+                  <p className="text-xs text-slate-400 mt-1">{t.desc}</p>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </section>
 
-        {/* 5. Session Parameters (Duration, Questions, Rigor) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Duration */}
-          <div className="p-5 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] space-y-2 backdrop-blur-2xl shadow-xl">
-            <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-sky-400" /> Duration
-            </label>
+        {/* Difficulty */}
+        <section className="hero-reveal-item p-6 sm:p-7 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-4">
+          <p className="text-sm font-medium text-slate-200">Difficulty</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {difficulties.map((d) => {
+              const active = difficulty === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setDifficulty(d.id)}
+                  className={`p-4 rounded-2xl text-left border transition-all flex items-center justify-between cursor-pointer ${
+                    active
+                      ? 'bg-sky-500/[0.12] border-sky-400/35 text-white'
+                      : 'bg-white/[0.02] border-white/[0.06] text-slate-300 hover:bg-white/[0.05]'
+                  }`}
+                >
+                  <div>
+                    <span className="font-medium text-xs sm:text-sm text-white">{d.title}</span>
+                    <p className="text-xs text-slate-400 mt-0.5">{d.desc}</p>
+                  </div>
+                  {active && <Check className="w-4 h-4 text-sky-300 shrink-0 ml-2" />}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Interviewer Style */}
+        <section className="hero-reveal-item p-6 sm:p-7 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-4">
+          <p className="text-sm font-medium text-slate-200">Interviewer Tone</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {personalities.map((p) => {
+              const active = personality === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPersonality(p.id)}
+                  className={`p-4 rounded-2xl text-left border transition-all cursor-pointer ${
+                    active
+                      ? 'bg-sky-500/[0.12] border-sky-400/35 text-white'
+                      : 'bg-white/[0.02] border-white/[0.06] text-slate-300 hover:bg-white/[0.05]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-xs sm:text-sm text-white">{p.title}</span>
+                    {active && <Check className="w-4 h-4 text-sky-300 shrink-0" />}
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1">{p.desc}</p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Duration, Questions & Rigor */}
+        <section className="hero-reveal-item grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="p-5 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-2">
+            <label className="text-xs font-medium text-slate-300 block">Duration</label>
             <select
               value={durationMinutes}
               onChange={(e) => setDurationMinutes(Number(e.target.value))}
-              className="w-full p-2.5 rounded-xl bg-[#030712] border border-white/10 text-slate-100 text-xs focus:outline-none focus:border-sky-400/60 font-medium"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#070d20] border border-white/[0.08] text-slate-100 text-xs focus:outline-none focus:border-sky-400/50"
             >
-              <option value={10}>10 Minutes (Quick)</option>
-              <option value={20}>20 Minutes (Standard)</option>
-              <option value={30}>30 Minutes (Deep Dive)</option>
-              <option value={45}>45 Minutes (Full Panel)</option>
+              <option value={10}>10 Minutes</option>
+              <option value={20}>20 Minutes</option>
+              <option value={30}>30 Minutes</option>
+              <option value={45}>45 Minutes</option>
             </select>
           </div>
 
-          {/* Total Questions */}
-          <div className="p-5 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] space-y-2 backdrop-blur-2xl shadow-xl">
-            <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5 text-sky-400" /> Question Count
-            </label>
+          <div className="p-5 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-2">
+            <label className="text-xs font-medium text-slate-300 block">Questions</label>
             <select
               value={totalQuestions}
               onChange={(e) => setTotalQuestions(Number(e.target.value))}
-              className="w-full p-2.5 rounded-xl bg-[#030712] border border-white/10 text-slate-100 text-xs focus:outline-none focus:border-sky-400/60 font-medium"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#070d20] border border-white/[0.08] text-slate-100 text-xs focus:outline-none focus:border-sky-400/50"
             >
               <option value={5}>5 Questions</option>
               <option value={10}>10 Questions</option>
               <option value={15}>15 Questions</option>
-              <option value={20}>20 Questions</option>
             </select>
           </div>
 
-          {/* Rigor */}
-          <div className="p-5 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] space-y-2 backdrop-blur-2xl shadow-xl">
-            <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-sky-400" /> Evaluation Rigor
-            </label>
+          <div className="p-5 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-2">
+            <label className="text-xs font-medium text-slate-300 block">Evaluation Depth</label>
             <div className="grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                onClick={() => setRigor('Standard')}
-                className={`py-2 rounded-xl text-xs font-semibold border transition-all ${
-                  rigor === 'Standard'
-                    ? 'bg-sky-500/20 text-sky-300 border-sky-400/40 shadow-[0_0_15px_rgba(56,189,248,0.25)]'
-                    : 'bg-[#030712] border-white/10 text-slate-400'
-                }`}
-              >
-                Standard
-              </button>
-              <button
-                type="button"
-                onClick={() => setRigor('Bar Raiser')}
-                className={`py-2 rounded-xl text-xs font-semibold border transition-all ${
-                  rigor === 'Bar Raiser'
-                    ? 'bg-sky-500/20 text-sky-300 border-sky-400/40 shadow-[0_0_15px_rgba(56,189,248,0.25)]'
-                    : 'bg-[#030712] border-white/10 text-slate-400'
-                }`}
-              >
-                Bar Raiser
-              </button>
+              {['Standard', 'Bar Raiser'].map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRigor(r)}
+                  className={`py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+                    rigor === r
+                      ? 'bg-sky-500/15 text-sky-200 border-sky-400/35'
+                      : 'bg-white/[0.02] border-white/[0.06] text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {r === 'Bar Raiser' ? 'Strict' : 'Standard'}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Submit Action */}
         <div className="pt-2">
           <button
             type="submit"
             disabled={isAiThinking}
-            className="w-full py-4 rounded-full lumine-pill-primary text-sm sm:text-base font-bold shadow-[0_0_35px_rgba(255,255,255,0.35)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full py-3.5 lumine-pill-primary text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            {isAiThinking ? 'Calibrating Adaptive AI...' : 'Launch Live Mock Interview Session'}
-            <ArrowRight className="w-5 h-5" />
+            {isAiThinking ? 'Preparing Interview...' : 'Start Interview'}
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </form>

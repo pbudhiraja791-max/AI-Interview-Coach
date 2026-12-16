@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { InterviewProvider } from './context/InterviewContext.jsx';
@@ -7,6 +7,8 @@ import { ThemeProvider } from './context/ThemeContext.jsx';
 // Common Components
 import Navbar from './components/common/Navbar.jsx';
 import Footer from './components/common/Footer.jsx';
+import IntroPortalOverlay from './components/common/IntroPortalOverlay.jsx';
+import AmbientStarfieldCanvas from './components/common/AmbientStarfieldCanvas.jsx';
 
 // Pages
 import LandingPage from './pages/LandingPage.jsx';
@@ -27,9 +29,7 @@ import PreparationPlanPage from './pages/PreparationPlanPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 
-import { useEffect } from 'react';
-
-function ScrollToHashElement() {
+function ScrollAndRevealManager() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
@@ -44,6 +44,45 @@ function ScrollToHashElement() {
     }
   }, [pathname, hash]);
 
+  // Fallback for browsers without native CSS scroll-driven view() timelines
+  useEffect(() => {
+    const supportsScrollTimeline =
+      typeof CSS !== 'undefined' &&
+      CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+    const prefersNoMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+    if (supportsScrollTimeline || !prefersNoMotion) return;
+
+    const cards = Array.from(document.querySelectorAll('.scroll-reveal-card'));
+    if (!cards.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('scroll-reveal-fallback-pending');
+            entry.target.classList.add('scroll-reveal-fallback-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    cards.forEach((card) => {
+      const rect = card.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.95) {
+        card.classList.add('scroll-reveal-fallback-pending');
+      }
+      observer.observe(card);
+    });
+
+    return () => observer.disconnect();
+  }, [pathname]);
+
   return null;
 }
 
@@ -51,8 +90,8 @@ function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#030712]">
-        <div className="w-8 h-8 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-[#020510]">
+        <div className="w-8 h-8 rounded-full border-4 border-sky-400 border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -62,19 +101,37 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
-export default function App() {
+function AppShell({ introDone, setIntroDone }) {
+  const { pathname } = useLocation();
+  const isLanding = pathname === '/';
+  const [motionPaused, setMotionPaused] = useState(false);
+
   return (
-    <Router>
-      <ScrollToHashElement />
-      <ThemeProvider>
-        <AuthProvider>
-          <InterviewProvider>
-            <div className="min-h-screen flex flex-col bg-[#030712] text-slate-100 selection:bg-sky-500 selection:text-white">
-              <Navbar />
-              <main className="flex-grow">
+    <>
+      {!introDone && (
+        <IntroPortalOverlay onComplete={() => setIntroDone(true)} />
+      )}
+
+      <div className="min-h-screen flex flex-col bg-[#020510] text-slate-100 selection:bg-sky-500 selection:text-white relative">
+        <AmbientStarfieldCanvas paused={motionPaused} />
+        <Navbar />
+        <main
+          id="spa-main-content"
+          tabIndex={-1}
+          className={`relative z-10 flex-grow spa-page-view focus:outline-none ${isLanding ? '' : 'pt-16 sm:pt-[72px]'}`}
+        >
                 <Routes>
                   {/* Public Pages */}
-                  <Route path="/" element={<LandingPage />} />
+                  <Route
+                    path="/"
+                    element={
+                      <LandingPage
+                        introReady={introDone}
+                        motionPaused={motionPaused}
+                        onToggleMotion={() => setMotionPaused((prev) => !prev)}
+                      />
+                    }
+                  />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/signup" element={<SignupPage />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -156,6 +213,23 @@ export default function App() {
               </main>
               <Footer />
             </div>
+    </>
+  );
+}
+
+export default function App() {
+  const [introDone, setIntroDone] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return window.location.pathname !== '/';
+  });
+
+  return (
+    <Router>
+      <ScrollAndRevealManager />
+      <ThemeProvider>
+        <AuthProvider>
+          <InterviewProvider>
+            <AppShell introDone={introDone} setIntroDone={setIntroDone} />
           </InterviewProvider>
         </AuthProvider>
       </ThemeProvider>

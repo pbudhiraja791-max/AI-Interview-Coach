@@ -12,6 +12,7 @@ class MemoryDbService {
     this.interviews = new Map();
     this.jobDescriptions = new Map();
     this.codingSubmissions = new Map();
+    this.practiceAttempts = new Map();
     this.preparationPlans = new Map();
     this.bookmarkedQuestions = new Set();
     this.seedInitialData();
@@ -136,6 +137,188 @@ class MemoryDbService {
       completedAt: new Date(Date.now() - 3 * 86400000)
     };
     this.interviews.set(pastInterview1._id, pastInterview1);
+
+    // Additional realistic completed mock sessions for chronological progression
+    const pastInterview2 = {
+      _id: "int_alex_hist_02",
+      userId: DEMO_USER_ID,
+      role: "Full Stack Developer",
+      interviewType: "Technical",
+      difficulty: "Medium",
+      personality: "Professional",
+      mode: "Text",
+      durationMinutes: 20,
+      totalQuestions: 2,
+      status: "completed",
+      questions: [
+        {
+          questionId: "tech-react-01",
+          questionText: "Explain how React reconciliation works and when keys affect component state preservation.",
+          topic: "React",
+          difficultyLevel: 2,
+          isFollowUp: false,
+          candidateAnswer: "React compares virtual DOM trees by element type and key. Stable unique keys help React reuse component instances across reorders instead of unmounting and remounting state.",
+          evaluation: {
+            score: 8,
+            technicalKnowledge: 8,
+            clarity: 8,
+            relevance: 9,
+            depth: 7,
+            strengths: ["Clear explanation of key stability"],
+            improvements: ["Mention Fiber work units"],
+            betterAnswer: "React Fiber diffs trees incrementally; matching type and key preserves state across list reorders.",
+            interviewerPerspective: "Solid practical React understanding."
+          },
+          answeredAt: new Date(Date.now() - 6 * 86400000)
+        },
+        {
+          questionId: "tech-node-01",
+          questionText: "How does the Node.js event loop prioritize microtasks versus macrotask timers?",
+          topic: "Node.js",
+          difficultyLevel: 2,
+          isFollowUp: false,
+          candidateAnswer: "Promise callbacks and process.nextTick run in microtask queues drained immediately after each phase before moving to the next timer or poll phase.",
+          evaluation: {
+            score: 8,
+            technicalKnowledge: 8,
+            clarity: 8,
+            relevance: 8,
+            depth: 8,
+            strengths: ["Accurate queue order"],
+            improvements: ["Contrast process.nextTick starvation risk"],
+            betterAnswer: "nextTick and Promise microtasks drain between every libuv phase before advancing.",
+            interviewerPerspective: "Good runtime fundamentals."
+          },
+          answeredAt: new Date(Date.now() - 6 * 86400000)
+        }
+      ],
+      overallEvaluation: {
+        overallScore: 79,
+        technicalScore: 82,
+        communicationScore: 74,
+        problemSolvingScore: 80,
+        clarityScore: 79,
+        answerStructureScore: 76,
+        topStrengths: ["React Lifecycle", "Node.js Event Loop"],
+        topWeaknesses: ["Deeper edge-case examples"],
+        interviewMirror: {
+          technicalImpression: "Strong practical frontend & backend fundamentals.",
+          communicationImpression: "Clear pacing with room for tighter summaries.",
+          problemSolvingImpression: "Sound debugging instincts.",
+          overallImpression: "Hire-leaning performance."
+        },
+        recommendedActionPlan: ["Practice database query indexing next"]
+      },
+      createdAt: new Date(Date.now() - 6 * 86400000),
+      completedAt: new Date(Date.now() - 6 * 86400000)
+    };
+    this.interviews.set(pastInterview2._id, pastInterview2);
+
+    const pastInterview3 = {
+      _id: "int_alex_hist_03",
+      userId: DEMO_USER_ID,
+      role: "Full Stack Developer",
+      interviewType: "Behavioral",
+      difficulty: "Easy",
+      personality: "Supportive",
+      mode: "Text",
+      durationMinutes: 15,
+      totalQuestions: 2,
+      status: "completed",
+      questions: [
+        {
+          questionId: "behav-01",
+          questionText: "Tell me about a time you resolved a production bug under tight deadlines.",
+          topic: "Behavioral",
+          difficultyLevel: 1,
+          isFollowUp: false,
+          candidateAnswer: "Our checkout service spiked latency after a release. I checked database slow query logs, spotted a missing index on orders, rolled out a non-blocking index migration, and cut p95 latency by 65%.",
+          evaluation: {
+            score: 7,
+            technicalKnowledge: 7,
+            clarity: 7,
+            relevance: 8,
+            depth: 7,
+            strengths: ["Quantified latency drop"],
+            improvements: ["Explain cross-team communication during rollback"],
+            betterAnswer: "Include stakeholder updates and post-mortem prevention actions.",
+            interviewerPerspective: "Good ownership; could expand on team alignment."
+          },
+          answeredAt: new Date(Date.now() - 10 * 86400000)
+        },
+        {
+          questionId: "behav-02",
+          questionText: "Describe a disagreement with a teammate over an architectural choice.",
+          topic: "Behavioral",
+          difficultyLevel: 1,
+          isFollowUp: false,
+          candidateAnswer: "We debated REST vs GraphQL for an internal admin panel. I benchmarked payload sizes and proposed keeping REST with a few tailored endpoints to ship two weeks sooner.",
+          evaluation: {
+            score: 7,
+            technicalKnowledge: 8,
+            clarity: 7,
+            relevance: 7,
+            depth: 7,
+            strengths: ["Pragmatic trade-off focus"],
+            improvements: ["Share how the teammate reacted"],
+            betterAnswer: "Highlight collaborative trade-off alignment.",
+            interviewerPerspective: "Pragmatic engineering judgment."
+          },
+          answeredAt: new Date(Date.now() - 10 * 86400000)
+        }
+      ],
+      overallEvaluation: {
+        overallScore: 71,
+        technicalScore: 74,
+        communicationScore: 67,
+        problemSolvingScore: 73,
+        clarityScore: 72,
+        answerStructureScore: 70,
+        topStrengths: ["Ownership Mindset"],
+        topWeaknesses: ["STAR structure consistency"],
+        interviewMirror: {
+          technicalImpression: "Pragmatic architectural choices.",
+          communicationImpression: "Direct answers, can add clearer context setup.",
+          problemSolvingImpression: "Calm under incident pressure.",
+          overallImpression: "Promising baseline."
+        },
+        recommendedActionPlan: ["Structure behavioral stories explicitly using STAR"]
+      },
+      createdAt: new Date(Date.now() - 10 * 86400000),
+      completedAt: new Date(Date.now() - 10 * 86400000)
+    };
+    this.interviews.set(pastInterview3._id, pastInterview3);
+
+    // Seed 1 passed coding challenge & 2 practice attempts for Parth
+    this.codingSubmissions.set("sub_seed_01", {
+      _id: "sub_seed_01",
+      userId: DEMO_USER_ID,
+      problemId: "two-sum",
+      problemTitle: "Two Sum",
+      language: "javascript",
+      status: "passed",
+      evaluation: { correctness: 9, timeComplexity: "O(n)", spaceComplexity: "O(n)", codeQuality: 9 },
+      submittedAt: new Date(Date.now() - 2 * 86400000)
+    });
+
+    this.practiceAttempts.set("prac_seed_01", {
+      _id: "prac_seed_01",
+      userId: DEMO_USER_ID,
+      topic: "SQL",
+      difficulty: "Medium",
+      questionText: "Explain the difference between clustered and non-clustered indexes in SQL databases.",
+      score: 8,
+      createdAt: new Date(Date.now() - 4 * 86400000)
+    });
+    this.practiceAttempts.set("prac_seed_02", {
+      _id: "prac_seed_02",
+      userId: DEMO_USER_ID,
+      topic: "React",
+      difficulty: "Medium",
+      questionText: "What is the difference between useMemo and useCallback?",
+      score: 9,
+      createdAt: new Date(Date.now() - 1 * 86400000)
+    });
 
     // 4. Demo Preparation Plan
     const demoPlan = {
@@ -385,6 +568,30 @@ class MemoryDbService {
     const record = { _id: id, submittedAt: new Date(), ...submission };
     this.codingSubmissions.set(id, record);
     return record;
+  }
+
+  listUserCodingSubmissions(userId) {
+    const list = [];
+    for (const item of this.codingSubmissions.values()) {
+      if (item.userId === userId) list.push(item);
+    }
+    return list.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+  }
+
+  // --- PRACTICE DRILL ATTEMPTS ---
+  savePracticeAttempt(attempt) {
+    const id = `prac_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
+    const record = { _id: id, createdAt: new Date(), ...attempt };
+    this.practiceAttempts.set(id, record);
+    return record;
+  }
+
+  listUserPracticeAttempts(userId) {
+    const list = [];
+    for (const item of this.practiceAttempts.values()) {
+      if (item.userId === userId) list.push(item);
+    }
+    return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }
 }
 

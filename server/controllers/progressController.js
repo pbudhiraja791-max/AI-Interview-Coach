@@ -77,49 +77,179 @@ export async function getProgressAnalytics(req, res) {
   try {
     const user = req.user;
     const interviews = await db.listUserInterviews(user._id);
+    const codingSubmissions = db.listUserCodingSubmissions(user._id);
+    const practiceAttempts = db.listUserPracticeAttempts(user._id);
 
-    // Timeline data for Recharts line chart
-    const timelineData = interviews.map((inv, idx) => ({
-      name: `Session ${idx + 1}`,
-      date: new Date(inv.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      score: inv.overallEvaluation?.overallScore || 70,
-      technical: inv.overallEvaluation?.technicalScore || 75,
-      communication: inv.overallEvaluation?.communicationScore || 70,
-      problemSolving: inv.overallEvaluation?.problemSolvingScore || 75
-    })).reverse();
-
-    // If fewer than 2 interviews, supplement with progressive trend curve
-    if (timelineData.length < 2) {
-      timelineData.unshift(
-        { name: "Initial Baseline", date: "2 weeks ago", score: 62, technical: 65, communication: 60, problemSolving: 62 },
-        { name: "Session 1", date: "1 week ago", score: 71, technical: 74, communication: 68, problemSolving: 72 }
+    // Completed interviews ordered chronologically (oldest -> newest) so Session 1..N climbs naturally forward
+    const completedInterviews = interviews
+      .filter((i) => i.status === 'completed')
+      .sort(
+        (a, b) =>
+          new Date(a.completedAt || a.createdAt) -
+          new Date(b.completedAt || b.createdAt)
       );
-    }
 
-    // Radar Chart Data for Skill Polygons
+    const timelineData = completedInterviews.map((inv, idx) => ({
+      id: inv._id,
+      name: `Session ${idx + 1}`,
+      role: inv.role,
+      interviewType: inv.interviewType,
+      date: new Date(inv.completedAt || inv.createdAt).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric'
+      }),
+      score: inv.overallEvaluation?.overallScore ?? 70,
+      technical: inv.overallEvaluation?.technicalScore ?? 72,
+      communication: inv.overallEvaluation?.communicationScore ?? 70,
+      problemSolving: inv.overallEvaluation?.problemSolvingScore ?? 72
+    }));
+
+    // Compute Radar dimensions from actual completed sessions when present, falling back to user profile breakdown
+    const avgOf = (arr, fallback) =>
+      arr.length ? Math.round(arr.reduce((s, n) => s + n, 0) / arr.length) : fallback;
+
+    const techAvg = avgOf(
+      completedInterviews.map((i) => i.overallEvaluation?.technicalScore).filter(Number.isFinite),
+      user.readinessBreakdown?.technical ?? 70
+    );
+    const commAvg = avgOf(
+      completedInterviews.map((i) => i.overallEvaluation?.communicationScore).filter(Number.isFinite),
+      user.readinessBreakdown?.communication ?? 68
+    );
+    const probAvg = avgOf(
+      completedInterviews.map((i) => i.overallEvaluation?.problemSolvingScore).filter(Number.isFinite),
+      user.readinessBreakdown?.problemSolving ?? 70
+    );
+    const clarityAvg = avgOf(
+      completedInterviews.map((i) => i.overallEvaluation?.clarityScore).filter(Number.isFinite),
+      user.readinessBreakdown?.clarity ?? 70
+    );
+    const confAvg = avgOf(
+      completedInterviews.map((i) => i.overallEvaluation?.answerStructureScore).filter(Number.isFinite),
+      user.readinessBreakdown?.confidence ?? 66
+    );
+
     const radarData = [
-      { subject: "Technical Depth", score: user.readinessBreakdown?.technical || 82, fullMark: 100 },
-      { subject: "Communication", score: user.readinessBreakdown?.communication || 71, fullMark: 100 },
-      { subject: "Problem Solving", score: user.readinessBreakdown?.problemSolving || 84, fullMark: 100 },
-      { subject: "STAR Structure", score: user.readinessBreakdown?.clarity || 79, fullMark: 100 },
-      { subject: "Confidence & Pace", score: user.readinessBreakdown?.confidence || 63, fullMark: 100 },
-      { subject: "System Design", score: 78, fullMark: 100 }
+      { subject: 'Technical', score: techAvg, fullMark: 100 },
+      { subject: 'Communication', score: commAvg, fullMark: 100 },
+      { subject: 'Problem Solving', score: probAvg, fullMark: 100 },
+      { subject: 'Clarity', score: clarityAvg, fullMark: 100 },
+      { subject: 'Structure', score: confAvg, fullMark: 100 }
     ];
 
+    const interviewQuestionsAnswered = interviews.reduce(
+      (acc, curr) => acc + (curr.questions?.filter((q) => Boolean(q.candidateAnswer)).length || 0),
+      0
+    );
+    const questionsPracticed = interviewQuestionsAnswered + practiceAttempts.length;
+
+    const passedCodingIds = new Set(
+      codingSubmissions.filter((s) => s.status === 'passed').map((s) => s.problemId)
+    );
+    const codingSolved = passedCodingIds.size;
+
+    const scores = timelineData.map((d) => d.score);
+    const bestScore = scores.length ? Math.max(...scores) : 0;
+    const averageScore = scores.length
+      ? Math.round(scores.reduce((acc, s) => acc + s, 0) / scores.length)
+      : 0;
+    const netImprovement =
+      timelineData.length >= 2
+        ? timelineData[timelineData.length - 1].score - timelineData[0].score
+        : 0;
+
     const stats = {
-      totalInterviewsCompleted: interviews.filter(i => i.status === "completed").length,
-      bestScore: Math.max(...timelineData.map(d => d.score), user.readinessScore || 78),
-      averageScore: Math.round(timelineData.reduce((acc, curr) => acc + curr.score, 0) / timelineData.length),
-      questionsPracticed: interviews.reduce((acc, curr) => acc + (curr.questions?.length || 0), 24),
-      streakDays: user.streakDays || 7,
-      totalXP: user.xp || 920
+      totalInterviewsCompleted: completedInterviews.length,
+      bestScore,
+      averageScore,
+      netImprovement,
+      questionsPracticed,
+      codingSolved,
+      codingSubmissionsCount: codingSubmissions.length,
+      readinessScore: user.readinessScore || averageScore || 0
     };
+
+    const milestones = [
+      {
+        id: 'first_session',
+        title: 'First Mock Completed',
+        desc: 'Finish your first AI interview round',
+        unlocked: completedInterviews.length >= 1
+      },
+      {
+        id: 'three_sessions',
+        title: 'Steady Momentum',
+        desc: 'Complete 3 full mock interviews',
+        unlocked: completedInterviews.length >= 3
+      },
+      {
+        id: 'high_score',
+        title: 'Strong Bar Performance',
+        desc: 'Score 80% or higher in a session',
+        unlocked: bestScore >= 80
+      },
+      {
+        id: 'coding_solved',
+        title: 'Problem Solver',
+        desc: 'Pass a challenge in Coding Studio',
+        unlocked: codingSolved >= 1
+      },
+      {
+        id: 'five_questions',
+        title: 'Active Practice',
+        desc: 'Answer 5 or more interview questions',
+        unlocked: questionsPracticed >= 5
+      },
+      {
+        id: 'offer_ready',
+        title: 'Offer Ready',
+        desc: 'Reach an 85%+ overall readiness score',
+        unlocked: (user.readinessScore || 0) >= 85 || bestScore >= 85
+      }
+    ];
+
+    const recentSessions = completedInterviews
+      .slice()
+      .reverse()
+      .slice(0, 5)
+      .map((inv) => ({
+        _id: inv._id,
+        role: inv.role,
+        interviewType: inv.interviewType,
+        score: inv.overallEvaluation?.overallScore ?? 0,
+        questionsCount: inv.questions?.filter((q) => Boolean(q.candidateAnswer)).length || 0,
+        date: inv.completedAt || inv.createdAt
+      }));
+
+    const recentActivity = [
+      ...codingSubmissions.slice(0, 4).map((s) => ({
+        id: s._id,
+        kind: 'coding',
+        title: s.problemTitle || 'Coding Challenge',
+        detail: `${s.language || 'js'} · ${s.status === 'passed' ? 'All tests passed' : 'Attempted'}`,
+        scoreLabel: s.evaluation?.correctness ? `${s.evaluation.correctness}/10` : null,
+        date: s.submittedAt
+      })),
+      ...practiceAttempts.slice(0, 4).map((p) => ({
+        id: p._id,
+        kind: 'practice',
+        title: p.topic || 'Topic Drill',
+        detail: p.questionText,
+        scoreLabel: p.score ? `${p.score}/10` : null,
+        date: p.createdAt
+      }))
+    ]
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .slice(0, 5);
 
     res.json({
       success: true,
       timelineData,
       radarData,
-      stats
+      stats,
+      milestones,
+      recentSessions,
+      recentActivity
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

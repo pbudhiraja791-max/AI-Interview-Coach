@@ -1,171 +1,227 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSpaNavigate } from '../utils/useSpaNavigate.js';
+import SpaLink from '../components/common/SpaLink.jsx';
+import HeroWaveCanvas from '../components/common/HeroWaveCanvas.jsx';
 import {
   Bot,
   Sparkles,
   Zap,
   Target,
-  FileText,
-  Briefcase,
   Code,
   TrendingUp,
   CheckCircle2,
-  ArrowRight,
   ShieldCheck,
   Award,
-  Play,
-  Flame,
   ChevronRight,
-  Layers
+  Layers,
+  Pause,
+  Play,
+  MessageSquare
 } from 'lucide-react';
-import Badge from '../components/common/Badge.jsx';
 
-export default function LandingPage() {
+export default function LandingPage({
+  introReady = true,
+  motionPaused: controlledPaused,
+  onToggleMotion,
+}) {
   const { demoLogin } = useAuth();
-  const navigate = useNavigate();
+  const spaNavigate = useSpaNavigate();
+  const [localPaused, setLocalPaused] = useState(false);
+
+  const motionPaused = controlledPaused ?? localPaused;
+  const toggleMotion = onToggleMotion ?? (() => setLocalPaused((prev) => !prev));
 
   const handleDemoStart = async () => {
     await demoLogin();
-    navigate('/dashboard');
+    spaNavigate('/dashboard');
   };
 
+  const scrollToHowItWorks = (e) => {
+    e.preventDefault();
+    const target = document.getElementById('how-it-works');
+    target?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const features = [
+    {
+      title: 'Realistic Rounds',
+      desc: 'Practice conversations tailored to your role and experience.',
+      icon: Bot,
+      to: '/interview/setup',
+    },
+    {
+      title: 'Coding Space',
+      desc: 'Write and run solutions in a calm, distraction-free editor.',
+      icon: Code,
+      to: '/coding',
+    },
+    {
+      title: 'Clear Feedback',
+      desc: 'See what landed well and how to sharpen your answers.',
+      icon: ShieldCheck,
+      to: '/progress',
+    },
+    {
+      title: 'Adaptive Pace',
+      desc: 'Follow-ups adjust naturally as you build confidence.',
+      icon: TrendingUp,
+      to: '/interview/setup',
+    },
+    {
+      title: 'Honest Perspective',
+      desc: 'Understand how hiring managers hear your tone and clarity.',
+      icon: Sparkles,
+      to: '/questions',
+    },
+    {
+      title: 'Focused Drills',
+      desc: 'Short daily exercises to strengthen key interview topics.',
+      icon: Zap,
+      to: '/practice',
+    },
+  ];
+
+  const steps = [
+    {
+      step: '01',
+      title: 'Choose Your Role',
+      desc: 'Pick the position you are preparing for in seconds.',
+      icon: Target,
+    },
+    {
+      step: '02',
+      title: 'Practice Naturally',
+      desc: 'Speak or write through guided mock questions at your pace.',
+      icon: MessageSquare,
+    },
+    {
+      step: '03',
+      title: 'Walk In Ready',
+      desc: 'Review clear notes and watch your confidence grow.',
+      icon: Award,
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 overflow-hidden relative">
+    <div className="min-h-screen bg-transparent text-slate-100 overflow-x-clip relative">
       {/* =========================================================================
-          CELESTIAL HORIZON & COSMIC LIGHT SYSTEM (NEONE / LUMINE THEME)
+          ANIMATED COSMIC WAVE HERO (Full-Bleed Under Transparent Navbar)
           ========================================================================= */}
-      <div className="absolute top-0 left-0 right-0 h-[750px] overflow-hidden pointer-events-none select-none z-0">
-        {/* Soft Aurora / Light Shaft */}
-        <div className="celestial-light-shaft" />
+      <section className="relative min-h-screen flex flex-col justify-between pt-28 pb-10 md:pt-36 md:pb-12 overflow-hidden">
+        <HeroWaveCanvas paused={motionPaused} />
 
-        {/* The Glowing Celestial Planet Arc */}
-        <div className="celestial-arc-wrapper">
-          <div className="celestial-arc" />
-        </div>
+        {/* Ambient Motion Pause/Play Control (WCAG 2.2.2) */}
+        <button
+          type="button"
+          onClick={toggleMotion}
+          aria-label={motionPaused ? 'Play background animation' : 'Pause background animation'}
+          className="absolute bottom-5 right-5 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium text-slate-300/80 bg-white/[0.05] border border-white/10 hover:bg-white/[0.12] hover:text-white transition-colors backdrop-blur-md"
+        >
+          {motionPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+          <span className="hidden sm:inline">{motionPaused ? 'Play motion' : 'Pause motion'}</span>
+        </button>
 
-        {/* Starfield / Stardust Floating Dots */}
-        <div className="absolute inset-0">
-          <div className="star-particle w-1 h-1 top-[18%] left-[22%] opacity-80 shadow-[0_0_8px_#fff]" />
-          <div className="star-particle w-0.5 h-0.5 top-[12%] left-[38%] opacity-40" />
-          <div className="star-particle w-1 h-1 top-[28%] left-[45%] opacity-60 shadow-[0_0_6px_#93c5fd]" />
-          <div className="star-particle w-1.5 h-1.5 top-[15%] right-[25%] opacity-85 shadow-[0_0_10px_#fff]" />
-          <div className="star-particle w-0.5 h-0.5 top-[22%] right-[35%] opacity-50" />
-          <div className="star-particle w-1 h-1 top-[35%] left-[15%] opacity-70" />
-          <div className="star-particle w-1 h-1 top-[32%] right-[18%] opacity-75 shadow-[0_0_6px_#60a5fa]" />
-          <div className="star-particle w-0.5 h-0.5 top-[40%] right-[42%] opacity-40" />
-          <div className="star-particle w-1 h-1 top-[8%] left-[55%] opacity-65" />
-          <div className="star-particle w-0.5 h-0.5 top-[48%] left-[28%] opacity-50" />
-        </div>
-      </div>
+        {/* Center Hero Typography & CTAs */}
+        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center my-auto pb-28 sm:pb-32">
+          {introReady && (
+            <div className="space-y-6 stagger-group">
+              <h1 className="hero-reveal-item display-headline text-[2.65rem] sm:text-6xl md:text-[4.5rem] font-bold text-white">
+                Ace Your Next <br />
+                Interview With AI.
+              </h1>
 
-      {/* =========================================================================
-          HERO SECTION (Framed inside the Celestial Glowing Horizon Circle)
-          ========================================================================= */}
-      <section className="relative pt-20 pb-20 md:pt-28 md:pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-        <div className="text-center max-w-3xl mx-auto space-y-6">
-          {/* Main Title with Lumine Gradient */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-white leading-[1.15]">
-            Ace Your Next Interview With <br className="hidden sm:inline" />
-            <span className="lumine-gradient-text font-bold">AI</span>
-          </h1>
+              <p className="hero-reveal-item text-sm sm:text-base md:text-[17px] text-slate-300/90 leading-relaxed max-w-lg mx-auto font-normal">
+                Smarter practice, realistic mock rounds, and instant feedback—effortlessly guided by AI.
+              </p>
 
-          {/* Subtitle */}
-          <p className="text-sm sm:text-base md:text-lg text-slate-300/90 leading-relaxed max-w-2xl mx-auto font-normal">
-            A minimal AI-powered system that transforms complex interview prep into clear, glowing, effortless structures — helping you land dream offers faster.
-          </p>
-
-          {/* Action Pill Buttons */}
-          <div className="flex flex-row items-center justify-center gap-3 pt-4">
-            <button
-              onClick={handleDemoStart}
-              className="lumine-pill-primary px-7 py-3 text-sm flex items-center justify-center gap-2 group cursor-pointer"
-            >
-              Get Started
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </button>
-            <a
-              href="#how-it-works"
-              className="lumine-pill-secondary px-6 py-3 text-sm flex items-center justify-center gap-2"
-            >
-              Watch Demo
-            </a>
-          </div>
-
-          {/* Key Value Propositions */}
-          <div className="flex flex-wrap items-center justify-center gap-6 pt-5 text-xs text-slate-400">
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-sky-400" /> STAR Behavioral Scoring</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-sky-400" /> 50 FAANG Coding Drills</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-sky-400" /> 1-Click Free Instant Demo</span>
-          </div>
-        </div>
-
-        {/* =========================================================================
-            HERO DASHBOARD PREVIEW (EMERGING FROM GLOWING HORIZON)
-            ========================================================================= */}
-        <div className="mt-16 max-w-5xl mx-auto rounded-3xl lumine-preview-card p-4 sm:p-7 relative overflow-hidden">
-          {/* Header Bar */}
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-3.5 mb-6">
-            <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+              <div className="hero-reveal-item flex flex-wrap items-center justify-center gap-3.5 pt-2">
+                <a
+                  href="#how-it-works"
+                  onClick={scrollToHowItWorks}
+                  className="lumine-pill-secondary px-6 py-3 text-xs sm:text-sm inline-flex items-center justify-center"
+                >
+                  See How It Works
+                </a>
+                <button
+                  type="button"
+                  onClick={handleDemoStart}
+                  className="lumine-pill-primary px-6 py-3 text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 group cursor-pointer"
+                >
+                  Get Started For Free
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </button>
               </div>
-              <span className="text-[11px] text-slate-400 font-mono ml-2">session.interview.lumine.live</span>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="cyan" size="sm">System Design & Tech</Badge>
-              <Badge variant="primary" size="sm">Adaptive Level 2</Badge>
+          )}
+        </div>
+
+        {/* Bottom Horizon Trust Strip (Matching Screenshot 2 Footer Anchor) */}
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 w-full text-center space-y-4">
+          <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-300/75">
+            BUILT FOR EVERY INTERVIEW STAGE
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-sm font-medium text-slate-200/90">
+            <span className="inline-flex items-center gap-2">
+              <Bot className="w-4 h-4 text-sky-300" />
+              Mock Rounds
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Code className="w-4 h-4 text-sky-300" />
+              Live Coding
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-sky-300" />
+              Instant Feedback
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Layers className="w-4 h-4 text-sky-300" />
+              Question Bank
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          CALM INTERVIEW PREVIEW (Scroll-Driven Reveal)
+          ========================================================================= */}
+      <section className="py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="scroll-reveal-card rounded-3xl lumine-preview-card p-5 sm:p-8 relative overflow-hidden">
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-4 mb-6">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="text-xs font-medium text-slate-300">Live Practice Session</span>
             </div>
+            <span className="text-[11px] font-medium text-sky-300 bg-sky-500/10 border border-sky-400/20 px-3 py-1 rounded-full">
+              Product & Engineering
+            </span>
           </div>
 
-          {/* Interior Preview UI */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-            {/* Interviewer Persona Card */}
-            <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08] flex flex-col items-center text-center space-y-3">
-              <div className="w-18 h-18 rounded-full bg-sky-500/10 border border-sky-400/30 flex items-center justify-center relative shadow-[0_0_20px_rgba(56,189,248,0.25)]">
-                <Bot className="w-8 h-8 text-sky-300" />
-                <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#050918]" />
+            <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.07] flex flex-col items-center text-center space-y-3">
+              <div className="w-16 h-16 rounded-full bg-sky-500/10 border border-sky-400/30 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.22)]">
+                <Bot className="w-7 h-7 text-sky-300" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-white">Sarah Chen</h4>
-                <p className="text-xs text-slate-400">Principal Bar Raiser</p>
-              </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-sky-300 font-mono bg-sky-500/10 px-3 py-1 rounded-full border border-sky-400/20">
-                <span className="text-sky-400">✦</span>
-                <span>Adaptive Neural Evaluation</span>
+                <h3 className="text-sm font-semibold text-white">Sarah Chen</h3>
+                <p className="text-xs text-slate-400">AI Interviewer</p>
               </div>
             </div>
 
-            {/* Live Question & Answer Feed */}
-            <div className="md:col-span-2 space-y-3">
-              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-xs space-y-1.5">
-                <div className="text-[10px] uppercase font-mono text-sky-400 font-semibold tracking-wider">
-                  AI Question (Distributed Architecture):
-                </div>
-                <p className="text-slate-200 leading-relaxed font-normal">
-                  "You are architecting an e-commerce platform using React and Node.js. How would you structure your distributed cache and manage state when 100K users access concurrently?"
+            <div className="md:col-span-2 space-y-3.5">
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+                <p className="text-[11px] font-medium text-sky-300">Question</p>
+                <p className="text-sm text-slate-100 leading-relaxed">
+                  "Tell me about a time you solved a difficult problem under a tight deadline."
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-sky-950/20 border border-sky-800/30 text-xs space-y-2">
-                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                  <span className="text-slate-300">Candidate Response</span>
-                  <span className="text-emerald-400 font-semibold">Technical Depth: 9/10</span>
-                </div>
-                <p className="text-slate-300 leading-relaxed">
-                  "We implemented a cache-aside pattern using Redis cluster with LRU eviction and partitioned cache keys by tenant ID to avoid hot-key contention..."
-                </p>
-              </div>
-
-              {/* Instant Evaluation snippet */}
-              <div className="flex items-center justify-between p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-500/20 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-950/20 border border-emerald-500/20 text-xs">
                 <span className="text-emerald-300 font-medium flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  Score: 9/10 • Strong Cache-Aside Architecture
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  Clear structure and strong measurable outcome
                 </span>
-                <span className="text-sky-400 text-[11px] font-mono hidden sm:inline">Next: Probing Edge Cases →</span>
+                <span className="text-sky-300 font-medium">9 / 10 Readiness</span>
               </div>
             </div>
           </div>
@@ -173,148 +229,99 @@ export default function LandingPage() {
       </section>
 
       {/* =========================================================================
-          STATISTICS COUNTER SECTION
+          CLEAN METRICS STRIP
           ========================================================================= */}
-      <section className="border-y border-white/[0.06] bg-[#02040A]/60 py-12 relative z-10 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div className="space-y-1">
-              <div className="text-3xl sm:text-4xl font-extrabold text-white font-mono lumine-gradient-text">10K+</div>
-              <p className="text-sm font-medium text-slate-200">Questions Practiced</p>
-              <p className="text-xs text-slate-400">Across Java, React, System Design & STAR HR</p>
+      <section className="border-y border-white/[0.06] bg-[#02040b]/35 backdrop-blur-sm py-14 relative z-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center stagger-group">
+            <div className="scroll-reveal-card space-y-1.5">
+              <div className="text-3xl sm:text-4xl font-bold tracking-tight lumine-gradient-text">
+                10K+
+              </div>
+              <p className="text-sm text-slate-300">Practice Questions</p>
             </div>
-            <div className="space-y-1">
-              <div className="text-3xl sm:text-4xl font-extrabold text-white font-mono lumine-gradient-text">95%</div>
-              <p className="text-sm font-medium text-slate-200">Personalized Feedback</p>
-              <p className="text-xs text-slate-400">Instant mistake breakdown & exemplary answers</p>
+            <div className="scroll-reveal-card space-y-1.5">
+              <div className="text-3xl sm:text-4xl font-bold tracking-tight lumine-gradient-text">
+                95%
+              </div>
+              <p className="text-sm text-slate-300">Actionable Feedback</p>
             </div>
-            <div className="space-y-1">
-              <div className="text-3xl sm:text-4xl font-extrabold text-white font-mono lumine-gradient-text">24/7</div>
-              <p className="text-sm font-medium text-slate-200">AI Interview Practice</p>
-              <p className="text-xs text-slate-400">Adaptive difficulty & Bar Raiser personas</p>
+            <div className="scroll-reveal-card space-y-1.5">
+              <div className="text-3xl sm:text-4xl font-bold tracking-tight lumine-gradient-text">
+                24/7
+              </div>
+              <p className="text-sm text-slate-300">Always Ready</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* =========================================================================
-          FEATURES SECTION
+          FEATURES GRID (Clean & Concise)
           ========================================================================= */}
-      <section id="features" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-          <Badge variant="primary">The Competitive Edge</Badge>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-            Why AI Interview Coach?
+      <section id="features" className="py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="scroll-reveal-card text-center max-w-xl mx-auto mb-14 space-y-3">
+          <h2 className="display-headline text-3xl sm:text-4xl font-bold text-white">
+            Built for confidence
           </h2>
-          <p className="text-sm text-slate-400 leading-relaxed">
-            Unlike generic chatbots, our platform simulates realistic hiring bars, probes answers deeply, and helps you systematically eliminate weaknesses.
+          <p className="text-sm sm:text-base text-slate-400">
+            Everything you need to practice naturally and walk in prepared.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Card 1 */}
-          <div className="p-6 rounded-2xl glass-card glass-card-hover space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-sky-400">
-              <Bot className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-semibold text-white">Personalized Interviews</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Every interview adapts dynamically to your experience level, target role, and past answers—just like a senior technical interviewer.
-            </p>
-          </div>
-
-          {/* Card 2 */}
-          <div className="p-6 rounded-2xl glass-card glass-card-hover space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-400/25 flex items-center justify-center text-indigo-400">
-              <Code className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-semibold text-white">Targeted Skill Drills</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Drill deep into essential computer science topics, distributed systems, concurrency, and behavioral questions with instant feedback.
-            </p>
-          </div>
-
-          {/* Card 3 */}
-          <div className="p-6 rounded-2xl glass-card glass-card-hover space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-cyan-400">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-semibold text-white">Adaptive Difficulty Engine</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Strong answers trigger deeper follow-ups (Level 3 Bar Raiser). Weaker answers trigger supportive clarifications and analogies.
-            </p>
-          </div>
-
-          {/* Card 4 */}
-          <div className="p-6 rounded-2xl glass-card glass-card-hover space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-400/25 flex items-center justify-center text-emerald-400">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-semibold text-white">AI Evaluation & STAR Framework</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Get scored on technical knowledge, clarity, depth, and STAR structure (Situation, Task, Action, Result) with mistake explanations.
-            </p>
-          </div>
-
-          {/* Card 5 */}
-          <div className="p-6 rounded-2xl glass-card glass-card-hover space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-400/25 flex items-center justify-center text-rose-400">
-              <Zap className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-semibold text-white">Interview Mirror Perception</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Understand how interviewers actually perceive your responses. Get constructive analysis on what hiring managers think.
-            </p>
-          </div>
-
-          {/* Card 6 */}
-          <div className="p-6 rounded-2xl glass-card glass-card-hover space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-400/25 flex items-center justify-center text-amber-400">
-              <Code className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-semibold text-white">50 FAANG Coding Practice Studio</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Solve data structure challenges with live test runners and AI complexity evaluations (Time & Space O(N)) and optimization tips.
-            </p>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 stagger-group">
+          {features.map((item) => {
+            const Icon = item.icon;
+            return (
+              <SpaLink
+                key={item.title}
+                to={item.to}
+                className="scroll-reveal-card block p-6 rounded-2xl glass-card glass-card-hover space-y-3 group"
+              >
+                <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-300 group-hover:scale-105 transition-transform">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-semibold text-white">{item.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{item.desc}</p>
+              </SpaLink>
+            );
+          })}
         </div>
       </section>
 
       {/* =========================================================================
-          HOW IT WORKS (6 STEPS)
+          HOW IT WORKS (3 Clean Steps)
           ========================================================================= */}
-      <section id="how-it-works" className="py-24 bg-[#02040A]/80 border-t border-white/[0.06] relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-            <Badge variant="cyan">Structured Methodology</Badge>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-              How It Works
+      <section
+        id="how-it-works"
+        className="py-24 bg-[#030716]/35 backdrop-blur-sm border-t border-white/[0.06] relative z-10"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="scroll-reveal-card text-center max-w-xl mx-auto mb-14 space-y-3">
+            <h2 className="display-headline text-3xl sm:text-4xl font-bold text-white">
+              How it works
             </h2>
-            <p className="text-sm text-slate-400">
-              Follow a closed-loop mastery framework designed to take you from initial assessment to hire-ready confidence.
+            <p className="text-sm sm:text-base text-slate-400">
+              Three simple steps from preparation to offer.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              { step: '01', title: 'Target Role & Skills', desc: 'Select your target engineering specialization and verified technical skill stack.', icon: Target },
-              { step: '02', title: 'Curated Question Bank', desc: 'Browse and practice hundreds of hand-picked interview questions across key tech stacks.', icon: Layers },
-              { step: '03', title: 'Practice Interview', desc: 'Engage in conversational mock interviews with adaptive interviewer personas.', icon: Bot },
-              { step: '04', title: 'Get AI Feedback', desc: 'Receive score breakdowns, interviewer perspective, and exemplary model answers.', icon: Sparkles },
-              { step: '05', title: 'Target Weaknesses', desc: 'Practice targeted drills designed to systematically conquer diagnosed skill gaps.', icon: TrendingUp },
-              { step: '06', title: 'Become Interview Ready', desc: 'Watch your Readiness Score climb as you master technical and behavioral rounds.', icon: Award }
-            ].map((item, idx) => {
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 stagger-group">
+            {steps.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={idx} className="p-6 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3 relative overflow-hidden group hover:border-sky-400/30 transition-all backdrop-blur-md">
-                  <span className="text-3xl font-extrabold font-mono text-white/10 group-hover:text-sky-400/30 transition-colors">
-                    {item.step}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 text-sky-400" />
-                    <h4 className="text-base font-semibold text-white">{item.title}</h4>
+                <div
+                  key={item.step}
+                  className="scroll-reveal-card p-7 rounded-2xl glass-card glass-card-hover space-y-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-2xl font-bold text-sky-400/40 font-mono">
+                      {item.step}
+                    </span>
+                    <Icon className="w-5 h-5 text-sky-300" />
                   </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                  <h3 className="text-lg font-semibold text-white">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{item.desc}</p>
                 </div>
               );
             })}
@@ -325,35 +332,28 @@ export default function LandingPage() {
       {/* =========================================================================
           FINAL CALL TO ACTION
           ========================================================================= */}
-      <section className="py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <div className="p-10 sm:p-14 rounded-3xl bg-gradient-to-b from-sky-950/40 via-[#050a1c] to-[#02040a] border border-sky-400/25 shadow-[0_0_50px_-10px_rgba(56,189,248,0.25)] space-y-6 relative overflow-hidden">
-          {/* Subtle top rim light */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-gradient-to-r from-transparent via-sky-400/80 to-transparent" />
+      <section className="py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+        <div className="scroll-reveal-card p-10 sm:p-14 rounded-3xl bg-gradient-to-b from-sky-950/35 via-[#050a1e] to-[#020510] border border-sky-400/20 shadow-[0_0_50px_-12px_rgba(56,189,248,0.25)] space-y-5 relative overflow-hidden">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-[1px] bg-gradient-to-r from-transparent via-sky-300/70 to-transparent" />
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.04] border border-sky-400/20 text-sky-300 text-xs font-medium">
-            <Flame className="w-3.5 h-3.5 fill-sky-400" />
-            <span>Ready for your next career milestone?</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-            Ready For Your Next Interview?
+          <h2 className="display-headline text-3xl sm:text-4xl font-bold text-white">
+            Ready when you are.
           </h2>
-          <p className="text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
-            Join thousands of software engineers, backend developers, and tech leads practicing with the smartest AI coach on the market.
+          <p className="text-sm sm:text-base text-slate-300 max-w-md mx-auto">
+            Start practicing for free in less than a minute.
           </p>
-          <div className="pt-3 flex flex-row items-center justify-center gap-3">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <button
+              type="button"
               onClick={handleDemoStart}
-              className="lumine-pill-primary px-8 py-3 text-sm flex items-center justify-center gap-2"
+              className="lumine-pill-primary px-7 py-3 text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              Start Practicing Now
-              <ArrowRight className="w-4 h-4" />
+              Get Started For Free
+              <ChevronRight className="w-4 h-4" />
             </button>
-            <Link
-              to="/signup"
-              className="lumine-pill-secondary px-6 py-3 text-sm"
-            >
-              Create Free Account
-            </Link>
+            <SpaLink to="/signup" className="lumine-pill-secondary px-6 py-3 text-sm">
+              Create Account
+            </SpaLink>
           </div>
         </div>
       </section>

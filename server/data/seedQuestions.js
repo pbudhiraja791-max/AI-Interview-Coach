@@ -1,5 +1,7 @@
 export const seedQuestions = [
-  // TECHNICAL - Core Java & OOP
+  // =========================================================================
+  // TECHNICAL — Core Languages, Frontend, Backend, Databases, System Design & DSA
+  // =========================================================================
   {
     id: "tech-java-01",
     role: "Software Engineer",
@@ -8,18 +10,16 @@ export const seedQuestions = [
     category: "Technical",
     difficulty: "Medium",
     difficultyLevel: 2,
-    question: "You mentioned Java in your profile. Can you explain the difference between ArrayList and LinkedList and tell me when you would choose one over the other in a production application?",
+    question: "Explain the difference between ArrayList and LinkedList and when you would choose one over the other in production.",
     expectedConcepts: [
-      "Dynamic array vs Doubly linked list backing structure",
-      "O(1) random access vs O(N) traversal",
-      "O(1) amortized insertion at end vs O(1) node pointer manipulation",
-      "Memory overhead with Node objects vs contiguous array blocks"
+      "Contiguous dynamic array vs doubly linked list",
+      "O(1) random access vs O(n) traversal",
+      "CPU cache locality and node memory overhead"
     ],
-    sampleAnswer: "ArrayList is backed by a dynamic resizing array, providing O(1) constant time random access by index via direct memory offset calculations. LinkedList is a doubly-linked list where each node contains pointers to previous and next elements, leading to O(n) element access. In production, ArrayList is preferred 95% of the time due to CPU cache locality and lower memory footprint. LinkedList is only advantageous if you have frequent insertions/deletions at the head/middle and already hold a reference to that iterator.",
+    sampleAnswer: "ArrayList is backed by a dynamic resizing array, giving O(1) random access and better CPU cache locality with low memory overhead. LinkedList stores each item in a separate node with prev/next pointers, making lookups O(n) and adding memory overhead. In production, ArrayList is preferred almost everywhere unless you frequently insert or remove at the ends via an iterator.",
     followUps: [
-      "What is the time complexity and internal resizing mechanism of ArrayList when capacity is exceeded?",
-      "How does CPU cache locality affect ArrayList performance compared to LinkedList?",
-      "How would you make an ArrayList thread-safe in a multi-threaded web server?"
+      "How does ArrayList resize internally when its capacity fills up?",
+      "How would you safely share a list across multiple threads?"
     ]
   },
   {
@@ -30,16 +30,16 @@ export const seedQuestions = [
     category: "Technical",
     difficulty: "Easy",
     difficultyLevel: 1,
-    question: "Can you explain the difference between compile-time polymorphism and runtime polymorphism with a clear real-world example?",
+    question: "What is the difference between compile-time polymorphism and runtime polymorphism? Give a practical example.",
     expectedConcepts: [
-      "Method Overloading vs Method Overriding",
-      "Static binding vs Dynamic dispatch (vtable)",
-      "Inheritance and interfaces"
+      "Method overloading vs method overriding",
+      "Static binding vs dynamic dispatch",
+      "Interface-driven design"
     ],
-    sampleAnswer: "Compile-time polymorphism (Static Binding) is achieved via method overloading, where methods in the same class share the same name but differ in signature (e.g., calculateArea(int r) vs calculateArea(int l, int w)). The compiler resolves the target method at compile time. Runtime polymorphism (Dynamic Binding) is achieved via method overriding, where a subclass provides a specific implementation of a parent/interface method (e.g., PaymentMethod.pay() overridden by CreditCardPayment and UpiPayment). The JVM resolves the actual implementation at runtime via dynamic method dispatch using the virtual method table (vtable).",
+    sampleAnswer: "Compile-time polymorphism uses method overloading—multiple methods share a name with different parameters and are resolved at compile time. Runtime polymorphism uses method overriding through inheritance or interfaces, such as a PaymentMethod interface implemented by CardPayment and UpiPayment, where the runtime picks the concrete method dynamically.",
     followUps: [
-      "How does the JVM internally implement dynamic method dispatch?",
-      "Can private, static, or final methods be overridden? Why or why not?"
+      "Can static or final methods be overridden? Why?",
+      "When should you prefer composition over inheritance?"
     ]
   },
   {
@@ -50,17 +50,36 @@ export const seedQuestions = [
     category: "Technical",
     difficulty: "Medium",
     difficultyLevel: 2,
-    question: "How does the JavaScript event loop handle Microtasks versus Macrotasks? Walk me through what happens when a Promise, setTimeout, and synchronous code execute together.",
+    question: "How does the JavaScript event loop prioritize microtasks versus macrotasks when synchronous code, Promises, and setTimeout run together?",
     expectedConcepts: [
-      "Call stack execution",
-      "Microtask queue (Promises, queueMicrotask, MutationObserver)",
-      "Macrotask queue (setTimeout, setInterval, I/O)",
-      "Microtask queue drain after every call stack frame / before next macrotask"
+      "Call stack execution order",
+      "Microtask queue (Promises, queueMicrotask)",
+      "Macrotask queue (setTimeout, I/O)"
     ],
-    sampleAnswer: "JavaScript is single-threaded. Synchronous code runs immediately on the Call Stack. When asynchronous tasks are initiated, their callbacks are delegated to web APIs and queued upon completion. Microtasks (Promise.then, queueMicrotask) have higher priority than Macrotasks (setTimeout, setInterval, setImmediate). Once the Call Stack is empty, the Event Loop executes and completely drains the entire Microtask queue (including any microtasks queued during that drain) before pulling the next single task from the Macrotask queue and triggering a browser render.",
+    sampleAnswer: "Synchronous code runs first on the call stack. Once the stack clears, the event loop drains the entire microtask queue (Promise callbacks and queueMicrotask) before pulling the next single task from the macrotask queue (like setTimeout) and allowing a browser repaint.",
     followUps: [
-      "What happens if a microtask recursively enqueues another microtask?",
-      "How does requestAnimationFrame fit into this rendering and event loop lifecycle?"
+      "What happens if a Promise continuously schedules another Promise microtask?",
+      "Where does requestAnimationFrame execute relative to microtasks?"
+    ]
+  },
+  {
+    id: "tech-js-02",
+    role: "Frontend Developer",
+    topic: "JavaScript",
+    subtopic: "Closures & Memory",
+    category: "Technical",
+    difficulty: "Easy",
+    difficultyLevel: 1,
+    question: "What is a closure in JavaScript, and how is it commonly used in real applications?",
+    expectedConcepts: [
+      "Lexical scope retention",
+      "Data encapsulation and state",
+      "Debouncing, throttling, and memoization"
+    ],
+    sampleAnswer: "A closure is formed when a function remembers and accesses variables from its outer lexical scope even after the outer function has returned. In real apps, closures power private module state, React hooks, event handlers, and utilities like debounce or memoize.",
+    followUps: [
+      "How can an accidental closure cause a memory leak?",
+      "How do let and var behave differently inside loops with async callbacks?"
     ]
   },
   {
@@ -71,38 +90,116 @@ export const seedQuestions = [
     category: "Technical",
     difficulty: "Hard",
     difficultyLevel: 3,
-    question: "In a React application with high-frequency updates, how do you prevent unnecessary re-renders, and what are the exact trade-offs of useMemo and useCallback?",
+    question: "How do you prevent unnecessary re-renders in a busy React page, and what are the real trade-offs of useMemo and useCallback?",
     expectedConcepts: [
-      "Virtual DOM reconciliation",
-      "Referential equality of props",
-      "React.memo, useMemo, useCallback overhead vs benefit",
-      "State colocation and component composition patterns"
+      "State colocation and component composition",
+      "Referential equality",
+      "Memoization cost vs rendering savings"
     ],
-    sampleAnswer: "Re-renders in React happen when state or props change. To prevent unnecessary child re-renders, wrap pure components in React.memo combined with useCallback to maintain stable function references and useMemo for expensive derived calculations. However, useMemo/useCallback have a memory and computation overhead because React must allocate closure dependencies and compare array references on every render. If the computation is trivial (e.g., basic filtering of 10 items), useMemo adds more overhead than it saves. Prefer component composition (pushing state down or lifting JSX up as children) before reaching for memoization.",
+    sampleAnswer: "Start by colocating state close to where it's used and passing children as props so parent updates don't re-render heavy subtrees. Use React.memo paired with useCallback or useMemo only when props are referentially unstable for expensive children, because memoization itself allocates closures and runs dependency checks on every render.",
     followUps: [
-      "How does React 18 Concurrent Mode (useTransition, useDeferredValue) change how we handle heavy render loads?",
-      "How does the React Compiler (React Forget) automate this memoization?"
+      "How do useTransition and useDeferredValue keep typing responsive during heavy renders?",
+      "Why can inline object literals break React.memo?"
     ]
   },
   {
-    id: "tech-backend-01",
+    id: "tech-react-02",
+    role: "Frontend Developer",
+    topic: "React",
+    subtopic: "State & Lifecycle",
+    category: "Technical",
+    difficulty: "Medium",
+    difficultyLevel: 2,
+    question: "Why should list items in React have stable unique keys instead of array indices?",
+    expectedConcepts: [
+      "Virtual DOM reconciliation",
+      "Component state preservation",
+      "Reorder and deletion bugs with index keys"
+    ],
+    sampleAnswer: "React uses keys to match elements across renders. If you use an array index and prepend or reorder items, the indices shift—causing React to pair existing DOM/state with the wrong item and corrupt inputs or animations. Stable unique IDs ensure state stays tied to the right record.",
+    followUps: [
+      "When is using an array index as a key actually acceptable?",
+      "What happens if you intentionally change a component's key prop?"
+    ]
+  },
+  {
+    id: "tech-node-01",
+    role: "Backend Developer",
+    topic: "Node.js",
+    subtopic: "Concurrency & APIs",
+    category: "Technical",
+    difficulty: "Medium",
+    difficultyLevel: 2,
+    question: "How does Node.js handle thousands of concurrent requests on a single thread, and when can it get blocked?",
+    expectedConcepts: [
+      "Non-blocking I/O via libuv",
+      "CPU-bound blocking vs I/O-bound concurrency",
+      "Worker threads or clustering"
+    ],
+    sampleAnswer: "Node.js offloads network and file I/O to the OS kernel and libuv thread pool, keeping the main event loop free to handle many concurrent connections. However, heavy synchronous CPU tasks—like large JSON parsing, image processing, or tight loops—block the main thread and stall every request, so those belong in Worker Threads or separate services.",
+    followUps: [
+      "How do you structure graceful shutdown for an Express API server?",
+      "What is the difference between clustering and Worker Threads?"
+    ]
+  },
+  {
+    id: "tech-sql-01",
     role: "Backend Developer",
     topic: "DBMS & SQL",
     subtopic: "Indexing & Performance",
     category: "Technical",
     difficulty: "Hard",
     difficultyLevel: 3,
-    question: "Explain how B-Tree indexes work in relational databases like PostgreSQL/MySQL. Why might a query with `SELECT * WHERE age > 25 AND city = 'NY'` fail to use a composite index on `(age, city)` efficiently?",
+    question: "How do B-Tree indexes work, and why does `WHERE age > 25 AND city = 'NY'` perform poorly with an index on `(age, city)`?",
     expectedConcepts: [
-      "B-Tree / B+Tree structure (root, internal branch, leaf nodes)",
-      "Composite index column ordering (Leftmost prefix rule)",
-      "Range predicate stopping multi-column index scan efficiency",
-      "Index scan vs Index seek"
+      "Leftmost prefix sorting rule",
+      "Range query stopping secondary column seeks",
+      "Reordering index to (city, age)"
     ],
-    sampleAnswer: "B-Trees organize keys in sorted order across balanced tree pages. In a composite index on (age, city), data is sorted primarily by `age`, and only secondarily by `city` within matching `age` values. When a range condition like `age > 25` is evaluated, the database engine can seek to age=25, but because all rows after 25 have varying ages, the secondary ordering on `city` cannot be leveraged for direct seeks. To optimize this, the index should be ordered as `(city, age)`—equality columns first, range columns last.",
+    sampleAnswer: "A composite B-Tree index on (age, city) sorts rows first by age, then by city within equal ages. Once the engine evaluates the range `age > 25`, city values are no longer contiguous across matching ages, forcing a wider scan. Reversing the index to `(city, age)` puts the equality filter first so the engine jumps straight to `city = 'NY'` and scans only `age > 25`.",
     followUps: [
-      "What is a covering index and how does index-only scan avoid heap lookups?",
-      "How do clustered indexes differ between InnoDB and PostgreSQL heap tables?"
+      "What is a covering index and why is it faster?",
+      "How do you diagnose a slow SQL query in production?"
+    ]
+  },
+  {
+    id: "tech-sql-02",
+    role: "Backend Developer",
+    topic: "DBMS & SQL",
+    subtopic: "Transactions & ACID",
+    category: "Technical",
+    difficulty: "Medium",
+    difficultyLevel: 2,
+    question: "Explain ACID properties in relational databases and what problems isolation levels prevent.",
+    expectedConcepts: [
+      "Atomicity, Consistency, Isolation, Durability",
+      "Dirty reads, non-repeatable reads, phantom reads",
+      "Read Committed vs Serializable trade-offs"
+    ],
+    sampleAnswer: "ACID guarantees reliable transactions: Atomicity makes changes all-or-nothing, Consistency preserves constraints, Isolation keeps concurrent transactions from corrupting each other, and Durability persists committed data via write-ahead logs. Stricter isolation levels prevent dirty, non-repeatable, and phantom reads at the cost of higher lock contention or retries.",
+    followUps: [
+      "What is MVCC and how does PostgreSQL implement it?",
+      "When would you choose optimistic locking over pessimistic row locks?"
+    ]
+  },
+  {
+    id: "tech-dsa-01",
+    role: "Software Engineer",
+    topic: "DSA",
+    subtopic: "Graphs & Trees",
+    category: "Technical",
+    difficulty: "Medium",
+    difficultyLevel: 2,
+    question: "Compare Breadth-First Search (BFS) and Depth-First Search (DFS). When would you choose one over the other?",
+    expectedConcepts: [
+      "Queue (level-order) vs Stack/Recursion",
+      "Shortest path in unweighted graphs",
+      "Memory footprint trade-offs"
+    ],
+    sampleAnswer: "BFS explores level by level using a queue, making it ideal for finding the shortest path in unweighted graphs or nearest neighbors, though it can use more memory on wide trees. DFS dives deep along each branch via recursion or a stack, using less memory on deep branching paths and fitting cycle detection, topological sorting, and backtracking.",
+    followUps: [
+      "How do you find shortest paths when edges have different weights?",
+      "How do you avoid infinite loops in cyclic graphs?"
     ]
   },
   {
@@ -113,81 +210,240 @@ export const seedQuestions = [
     category: "Technical",
     difficulty: "Hard",
     difficultyLevel: 3,
-    question: "Design a high-throughput URL shortening service (like Bitly) handling 100M new URLs/month and 10B reads/month. How do you handle ID generation, collisions, and caching?",
+    question: "Design a URL shortener (like Bitly) serving 100M writes and 10B reads per month. How do you generate unique codes and scale reads?",
     expectedConcepts: [
-      "Base62 encoding of 64-bit integer IDs (Snowflake or DB auto-increment range)",
-      "Read-heavy caching strategy (Redis LRU cache with 80/20 rule)",
-      "Database selection (NoSQL key-value / relational with partitioning)",
-      "Handling race conditions and distributed counters"
+      "Base62 encoding of distributed 64-bit IDs",
+      "Cache-aside with Redis LRU",
+      "Read-heavy partitioning and CDN redirects"
     ],
-    sampleAnswer: "With 10B reads vs 100M writes (100:1 read-to-write ratio), caching is critical. For unique ID generation, we use a distributed ID generator (like Twitter Snowflake or pre-allocated range coordination in Zookeeper) to get a 64-bit counter, then encode it to Base62 (A-Z, a-z, 0-9) yielding 6-7 character hashes without collisions. We store mappings in Cassandra or DynamoDB with `short_key` as primary partition key. Redis clusters with LRU eviction cache top 20% URLs serving 80% traffic with sub-millisecond latency. Rate limiters and CDN edge caches sit in front.",
+    sampleAnswer: "With a 100:1 read-to-write ratio, caching is essential. Generate collision-free 64-bit numeric IDs using coordinated ranges or Snowflake IDs and Base62-encode them into 6–7 character slugs. Store mappings partitioned by slug in a key-value store, and place a Redis cache (plus CDN edge caching for hot links) in front to serve most redirects in milliseconds.",
     followUps: [
-      "How do you handle custom alias collisions gracefully?",
-      "How do you purge expired links without causing read spikes or locking tables?"
+      "How do you prevent cache stampedes when a viral link expires?",
+      "How do you support custom user aliases safely under concurrency?"
+    ]
+  },
+  {
+    id: "tech-sysdesign-02",
+    role: "Full Stack Developer",
+    topic: "System Design",
+    subtopic: "Rate Limiting",
+    category: "Technical",
+    difficulty: "Medium",
+    difficultyLevel: 2,
+    question: "How would you design a distributed API rate limiter across multiple backend servers?",
+    expectedConcepts: [
+      "Token bucket or sliding window counter",
+      "Atomic Redis Lua scripts",
+      "Fail-open vs fail-closed resilience"
+    ],
+    sampleAnswer: "Place the rate limiter at the API gateway backed by a shared Redis cluster. Use a Token Bucket or Sliding Window Counter implemented with an atomic Redis Lua script so check-and-increment happens in one round trip without race conditions. Decide whether to fail open if Redis is briefly unreachable so normal traffic isn't blocked.",
+    followUps: [
+      "Why does a fixed window counter allow traffic bursts at window boundaries?",
+      "How do you communicate rate limits cleanly back to API clients?"
     ]
   },
 
-  // BEHAVIORAL & HR (STAR FRAMEWORK)
+  // =========================================================================
+  // BEHAVIORAL — STAR Method, Ownership, Conflict, Failure & Deadlines
+  // =========================================================================
   {
-    id: "hr-star-01",
+    id: "behav-star-01",
     role: "All",
     topic: "Behavioral",
     subtopic: "Conflict Resolution",
     category: "Behavioral",
     difficulty: "Medium",
     difficultyLevel: 2,
-    question: "Tell me about a time when you strongly disagreed with a senior engineer or product manager on a technical or product decision. How did you handle it and what was the outcome?",
+    question: "Tell me about a time you disagreed with a teammate or manager on a technical or product decision. How did you resolve it?",
     expectedConcepts: [
-      "Situation: Clear context and technical disagreement",
-      "Task: Your responsibility and objective",
-      "Action: Objective data/benchmarks, respectful communication, constructive compromise",
-      "Result: Positive project outcome, learnings, and team alignment"
+      "Clear context without blaming",
+      "Data or user-impact driven discussion",
+      "Constructive alignment and outcome"
     ],
-    sampleAnswer: "At my previous role, our lead wanted to rewrite our core microservice in a new framework two weeks before launch. I was concerned about stability and missing deadline SLAs. I scheduled a 1-on-1, presented benchmark data comparing latency under load, and showed a risk matrix illustrating how the current codebase fulfilled all SLA requirements. I proposed a phased migration for the following quarter instead. We agreed on this plan, shipped on time with 99.99% uptime, and successfully migrated cleanly in Q2 with dedicated test coverage.",
+    sampleAnswer: "Before a key release, a lead proposed rewriting a stable service in a new library with two weeks left. I worried about launch risk, so I ran a quick benchmark and shared a side-by-side comparison of delivery timelines and SLA risks in a 1-on-1. We agreed to ship the stable service for launch and schedule the migration cleanly in the next sprint—delivering on time with zero downtime.",
     followUps: [
-      "What would you have done if they insisted on proceeding despite your data?",
-      "What did you learn about cross-functional communication from that experience?"
+      "What would you have done if they still chose the other approach?",
+      "How did that conversation affect how you worked together afterward?"
     ]
   },
   {
-    id: "hr-star-02",
+    id: "behav-star-02",
     role: "All",
     topic: "Behavioral",
     subtopic: "Handling Failure",
     category: "Behavioral",
     difficulty: "Medium",
     difficultyLevel: 2,
-    question: "Can you describe a situation where a project you were working on failed or an unexpected critical production bug slipped through your testing? What did you do?",
+    question: "Describe a mistake or production bug you caused or missed. How did you respond and what changed afterward?",
     expectedConcepts: [
-      "Ownership & accountability (no blaming others)",
-      "Immediate mitigation & incident response",
-      "Blameless post-mortem",
-      "Permanent architectural/process fixes implemented"
+      "Immediate accountability",
+      "Fast rollback or mitigation",
+      "Long-term safeguard added"
     ],
-    sampleAnswer: "During a major release, an unhandled null pointer exception in our payment webhook handler caused 5% of order confirmations to fail. As soon as PagerDuty alerted, I owned the incident, rolled back the deployment within 8 minutes, and verified transactions were reconciled via manual audit scripts. Afterward, I authored a blameless post-mortem, identified that our staging mock wasn't sending optional customer payload fields, and implemented comprehensive schema validation and end-to-end integration tests that run on every pull request.",
+    sampleAnswer: "I shipped a webhook update that failed when an optional customer field was null, affecting 5% of orders. I took ownership immediately, rolled back the release within 10 minutes, and backfilled affected records. Afterward, I led a blameless review and added strict schema validation plus edge-case test fixtures to CI so empty fields couldn't slip through again.",
     followUps: [
-      "How do you communicate with non-technical stakeholders during an active outage?",
-      "How do you balance rapid feature delivery with robust test coverage?"
+      "How did you keep stakeholders informed during the incident?",
+      "How do you avoid slowing down velocity while adding safeguards?"
     ]
   },
   {
-    id: "hr-general-01",
+    id: "behav-star-03",
+    role: "All",
+    topic: "Behavioral",
+    subtopic: "Tight Deadlines",
+    category: "Behavioral",
+    difficulty: "Easy",
+    difficultyLevel: 1,
+    question: "Tell me about a time you had to deliver a complex project under a tight deadline. How did you prioritize?",
+    expectedConcepts: [
+      "Scoping must-have vs nice-to-have",
+      "Transparent communication early",
+      "Measured delivery result"
+    ],
+    sampleAnswer: "When a partner launch moved up by two weeks, I broke our analytics dashboard into core release metrics versus secondary exports. I aligned with product early to defer CSV scheduling by one sprint, automated our critical path tests, and shipped the core launch cleanly two days ahead of the revised date.",
+    followUps: [
+      "What trade-offs did you deliberately avoid cutting?",
+      "How did you follow up on the deferred work?"
+    ]
+  },
+  {
+    id: "behav-star-04",
+    role: "All",
+    topic: "Behavioral",
+    subtopic: "Ambiguity & Ownership",
+    category: "Behavioral",
+    difficulty: "Hard",
+    difficultyLevel: 3,
+    question: "Tell me about a project where requirements were unclear or kept changing. How did you create clarity and keep moving forward?",
+    expectedConcepts: [
+      "Proactive stakeholder discovery",
+      "Iterative prototypes or milestones",
+      "Documented decisions"
+    ],
+    sampleAnswer: "Our onboarding redesign had conflicting goals across sales and support. Instead of waiting for a perfect spec, I built a clickable prototype in two days, ran 20-minute reviews with both teams to lock down the top three drop-off fixes, and documented the agreed scope. That cut onboarding drop-off by 28% within the first month.",
+    followUps: [
+      "How do you balance moving quickly with getting broad sign-off?",
+      "What would you do differently next time?"
+    ]
+  },
+  {
+    id: "behav-star-05",
+    role: "All",
+    topic: "Behavioral",
+    subtopic: "Cross-Team Collaboration",
+    category: "Behavioral",
+    difficulty: "Easy",
+    difficultyLevel: 1,
+    question: "Share an example of when you helped unblock another teammate or collaborated closely across functions to ship a feature.",
+    expectedConcepts: [
+      "Empathy for other roles",
+      "Clear shared artifacts or pairing",
+      "Collective team win"
+    ],
+    sampleAnswer: "Our mobile team was blocked waiting on unstable backend API schemas. I set up a shared OpenAPI mock contract and paired with their lead for an afternoon so both teams could build and test in parallel, cutting our end-to-end integration time in half.",
+    followUps: [
+      "How do you keep collaboration lightweight without extra meetings?"
+    ]
+  },
+
+  // =========================================================================
+  // HR & CULTURE FIT — Introductions, Motivation, Strengths, Feedback & Goals
+  // =========================================================================
+  {
+    id: "hr-fit-01",
     role: "All",
     topic: "HR",
     subtopic: "Introduction",
     category: "HR",
     difficulty: "Easy",
     difficultyLevel: 1,
-    question: "Walk me through your background and what motivated you to pursue this specific engineering role.",
+    question: "Tell me about yourself and walk me through the highlights of your experience so far.",
     expectedConcepts: [
-      "Concise professional summary (past, present, future)",
-      "Key technical highlights and domain passion",
-      "Clear alignment with the company and role mission"
+      "Present role and core strengths",
+      "1–2 concrete past achievements",
+      "Why this next step fits"
     ],
-    sampleAnswer: "I am a full-stack engineer with strong background in building scalable web applications and distributed systems using React, Node.js, and cloud infrastructure. Most recently, I led development of high-concurrency microservices and real-time dashboard systems. I am excited about this role because your team tackles challenging scaling problems at the intersection of AI and user productivity, where my strengths in performance optimization and product-focused engineering can create immediate impact.",
+    sampleAnswer: "I'm a full-stack developer focused on building fast, reliable web products with React, Node.js, and SQL. Over the past two years, I've led checkout performance improvements that cut page load times by 40% and built real-time analytics workflows. I'm now looking to join a product-focused engineering team where I can own high-impact user experiences end to end.",
     followUps: [
-      "Where do you see your technical trajectory evolving over the next 2 to 3 years?",
-      "What types of engineering cultures do you thrive in best?"
+      "Which project from your background are you proudest of?",
+      "What kind of team environment helps you do your best work?"
+    ]
+  },
+  {
+    id: "hr-fit-02",
+    role: "All",
+    topic: "HR",
+    subtopic: "Motivation & Role Fit",
+    category: "HR",
+    difficulty: "Easy",
+    difficultyLevel: 1,
+    question: "Why do you want to work here, and what excites you most about this specific role?",
+    expectedConcepts: [
+      "Genuine knowledge of product or mission",
+      "Match between personal skills and role needs",
+      "Long-term growth alignment"
+    ],
+    sampleAnswer: "I've followed how your product simplifies complex developer workflows into an intuitive experience. With my background in frontend polish and scalable APIs, this role directly matches what I enjoy most—turning hard technical systems into products people genuinely love using every day.",
+    followUps: [
+      "What would success look like for you in your first 90 days?",
+      "What makes you look for a new challenge right now?"
+    ]
+  },
+  {
+    id: "hr-fit-03",
+    role: "All",
+    topic: "HR",
+    subtopic: "Strengths & Growth",
+    category: "HR",
+    difficulty: "Medium",
+    difficultyLevel: 2,
+    question: "What is your biggest professional strength, and what is one area you are actively working to improve?",
+    expectedConcepts: [
+      "Authentic strength backed by example",
+      "Honest non-cliché growth area",
+      "Concrete steps taken to improve"
+    ],
+    sampleAnswer: "My core strength is translating ambiguous product ideas into clean, reliable implementations quickly while keeping users in mind. An area I've been actively improving is delegating earlier on larger projects instead of trying to polish every detail myself—I now share early design notes with teammates so we divide ownership from day one.",
+    followUps: [
+      "How would your closest teammate describe working with you?"
+    ]
+  },
+  {
+    id: "hr-fit-04",
+    role: "All",
+    topic: "HR",
+    subtopic: "Feedback & Learning",
+    category: "HR",
+    difficulty: "Medium",
+    difficultyLevel: 2,
+    question: "Tell me about the toughest piece of constructive feedback you received and how you applied it.",
+    expectedConcepts: [
+      "Receptiveness without defensiveness",
+      "Concrete behavioral change",
+      "Positive follow-up impact"
+    ],
+    sampleAnswer: "A manager once told me my architecture proposals jumped straight into code details before explaining the business why, making it harder for non-backend teammates to weigh in. Since then, I start every proposal with a three-line problem summary and trade-off table, which made our design reviews much faster and more inclusive.",
+    followUps: [
+      "How do you usually ask for feedback before performance reviews?"
+    ]
+  },
+  {
+    id: "hr-fit-05",
+    role: "All",
+    topic: "HR",
+    subtopic: "Career Goals",
+    category: "HR",
+    difficulty: "Easy",
+    difficultyLevel: 1,
+    question: "Where do you hope to grow over the next two to three years in your career?",
+    expectedConcepts: [
+      "Realistic progression aligned with role",
+      "Depth + mentorship ambition",
+      "Focus on user & team impact"
+    ],
+    sampleAnswer: "Over the next few years, I want to deepen my architecture skills across high-scale systems while mentoring newer engineers through code reviews and design sessions—growing into a senior contributor who raises both product quality and team velocity.",
+    followUps: [
+      "Are you leaning more toward deep technical leadership or people management?"
     ]
   }
 ];

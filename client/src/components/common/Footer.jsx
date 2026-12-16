@@ -1,74 +1,98 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Bot, Sparkles, Heart } from 'lucide-react';
+import SpaLink from './SpaLink.jsx';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#02040A] border-t border-white/[0.08] pt-14 pb-10 mt-24 relative overflow-hidden">
-      {/* Subtle bottom horizon glow */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-sky-500/5 blur-3xl pointer-events-none" />
-
+    <footer className="bg-[#02040b]/55 backdrop-blur-md border-t border-white/[0.06] pt-14 pb-10 relative z-10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
           {/* Brand */}
-          <div className="space-y-4 md:col-span-1">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-sky-400 via-blue-500 to-indigo-600 p-[1px] shadow-[0_0_15px_rgba(56,189,248,0.3)]">
-                <div className="w-full h-full bg-[#030712] rounded-[7px] flex items-center justify-center">
-                  <span className="text-sky-400 font-bold text-xs">✦</span>
-                </div>
-              </div>
-              <span className="font-semibold text-base text-white tracking-wider">AI COACH</span>
-            </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              State-of-the-Art Adaptive AI Interview Coach & Career Preparation Platform. Designed to transform complex technical rounds into clear, effortless readiness.
+          <div className="space-y-3 md:col-span-1">
+            <SpaLink to="/" className="inline-flex items-center gap-2 group">
+              <span className="text-sky-400 text-sm">✦</span>
+              <span className="font-semibold text-[15px] text-white tracking-tight">AI Coach</span>
+            </SpaLink>
+            <p className="text-xs text-slate-400 leading-relaxed max-w-xs">
+              Smart mock interviews, real-time feedback, and effortless preparation.
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs text-slate-300">
-              <span className="text-sky-400 text-xs">✦</span>
-              <span>Adaptive AI Engine</span>
-            </div>
           </div>
 
           {/* Core Modules */}
           <div>
-            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-4">Core Modules</h4>
+            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-4">
+              Platform
+            </h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
-              <li><Link to="/interview/setup" className="hover:text-white transition-colors">Adaptive Mock Interview</Link></li>
-              <li><Link to="/resume" className="hover:text-white transition-colors">Resume Project Analyzer</Link></li>
-              <li><Link to="/coding" className="hover:text-white transition-colors">Live Coding Studio</Link></li>
-              <li><Link to="/practice" className="hover:text-white transition-colors">Topic Drills & Practice</Link></li>
+              <li>
+                <SpaLink to="/interview/setup" className="hover:text-white transition-colors">
+                  Mock Interview
+                </SpaLink>
+              </li>
+              <li>
+                <SpaLink to="/coding" className="hover:text-white transition-colors">
+                  Coding Studio
+                </SpaLink>
+              </li>
+              <li>
+                <SpaLink to="/practice" className="hover:text-white transition-colors">
+                  Daily Practice
+                </SpaLink>
+              </li>
             </ul>
           </div>
 
-          {/* Practice & Resources */}
+          {/* Preparation */}
           <div>
-            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-4">Preparation</h4>
+            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-4">
+              Resources
+            </h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
-              <li><Link to="/questions" className="hover:text-white transition-colors">Curated Question Bank</Link></li>
-              <li><Link to="/progress" className="hover:text-white transition-colors">Performance Analytics</Link></li>
-              <li><Link to="/settings" className="hover:text-white transition-colors">AI Engine Settings</Link></li>
+              <li>
+                <SpaLink to="/questions" className="hover:text-white transition-colors">
+                  Question Bank
+                </SpaLink>
+              </li>
+              <li>
+                <SpaLink to="/progress" className="hover:text-white transition-colors">
+                  Progress Overview
+                </SpaLink>
+              </li>
+              <li>
+                <SpaLink to="/settings" className="hover:text-white transition-colors">
+                  Preferences
+                </SpaLink>
+              </li>
             </ul>
           </div>
 
-          {/* Technology & Demonstration */}
+          {/* Account */}
           <div>
-            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-4">Architecture</h4>
-            <p className="text-xs text-slate-400 mb-3 leading-relaxed">
-              Production full-stack engine powered by Google Gemini AI, realtime audio synthesis, and algorithmic problem sandboxes.
-            </p>
-            <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-[11px] text-slate-300 backdrop-blur-md">
-              <span className="text-sky-400 font-semibold">● Free Demo Mode:</span> Full access pre-loaded with mock profiles, interview rounds, and readiness scoring.
-            </div>
+            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-4">
+              Get Started
+            </h4>
+            <ul className="space-y-2.5 text-xs text-slate-400">
+              <li>
+                <SpaLink to="/login" className="hover:text-white transition-colors">
+                  Sign In
+                </SpaLink>
+              </li>
+              <li>
+                <SpaLink to="/signup" className="hover:text-white transition-colors">
+                  Create Account
+                </SpaLink>
+              </li>
+              <li>
+                <SpaLink to="/dashboard" className="hover:text-white transition-colors">
+                  Candidate Workspace
+                </SpaLink>
+              </li>
+            </ul>
           </div>
         </div>
 
         <div className="border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© 2026 AI Interview Coach. Built with Lumine UI & Adaptive Engineering.</p>
-          <div className="flex items-center gap-4">
-            <span className="text-slate-400">STAR Evaluation</span>
-            <span className="text-slate-700">•</span>
-            <span className="text-slate-400">Zero Configuration Setup</span>
-          </div>
+          <p>© 2026 AI Coach. All rights reserved.</p>
+          <p className="text-slate-500">Calm, focused interview preparation.</p>
         </div>
       </div>
     </footer>

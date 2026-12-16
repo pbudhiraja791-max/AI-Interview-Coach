@@ -154,24 +154,24 @@ export default function CodingInterviewPage() {
       <div className="absolute top-0 right-1/4 w-[600px] h-[300px] bg-sky-500/5 blur-[120px] pointer-events-none" />
 
       {/* Top Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] backdrop-blur-2xl shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl">
         <div className="flex flex-wrap items-center gap-3">
-          <Badge variant="primary" size="md">
-            Coding Practice Studio ({problems.length} Challenges)
-          </Badge>
+          <span className="text-xs font-medium text-sky-300 bg-sky-500/10 border border-sky-400/20 px-3 py-1.5 rounded-full">
+            Coding Studio · {problems.length} Challenges
+          </span>
 
           {/* Quick Problem Drawer / Browser Toggle */}
           <button
             type="button"
             onClick={() => setIsDrawerOpen(true)}
-            className="px-3.5 py-1.5 rounded-full lumine-pill-secondary text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-1.5 rounded-full lumine-pill-secondary text-xs font-medium flex items-center gap-1.5 cursor-pointer"
           >
-            <Grid className="w-3.5 h-3.5 text-sky-400" />
-            Browse All {problems.length} Questions
+            <Grid className="w-3.5 h-3.5 text-sky-300" />
+            Browse Problems
           </button>
 
           {/* Quick Prev / Next Buttons */}
-          <div className="flex items-center gap-1 bg-[#030712] border border-white/10 rounded-full p-0.5">
+          <div className="flex items-center gap-1 bg-white/[0.03] border border-white/[0.08] rounded-full p-0.5">
             <button
               type="button"
               disabled={currentIndex <= 0}
@@ -181,7 +181,7 @@ export default function CodingInterviewPage() {
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-[11px] font-mono font-bold text-slate-300 px-2">
+            <span className="text-xs text-slate-300 px-2 tabular-nums">
               {currentIndex + 1} / {problems.length}
             </span>
             <button
@@ -205,7 +205,7 @@ export default function CodingInterviewPage() {
               const found = problems.find(p => p.id === e.target.value);
               if (found) handleSelectProblem(found);
             }}
-            className="bg-[#030712] border border-white/10 text-white text-xs font-semibold py-1.5 px-3.5 rounded-full focus:outline-none focus:border-sky-400/60 cursor-pointer max-w-[260px] truncate"
+            className="bg-[#070d20] border border-white/[0.08] text-white text-xs font-medium py-1.5 px-3.5 rounded-full focus:outline-none focus:border-sky-400/50 cursor-pointer max-w-[260px] truncate"
           >
             {problems.map((p, idx) => (
               <option key={p.id} value={p.id}>
@@ -215,19 +215,19 @@ export default function CodingInterviewPage() {
           </select>
 
           {/* Language Selector */}
-          <div className="flex items-center gap-1 bg-[#030712] border border-white/10 p-1 rounded-full">
+          <div className="flex items-center gap-1 bg-white/[0.03] border border-white/[0.08] p-1 rounded-full">
             {['javascript', 'python', 'java', 'cpp'].map((lang) => (
               <button
                 key={lang}
                 type="button"
                 onClick={() => handleLanguageChange(lang)}
-                className={`px-3 py-1 rounded-full text-xs font-mono font-medium transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
                   language === lang
-                    ? 'bg-white text-[#030712] font-bold shadow-[0_0_15px_rgba(255,255,255,0.3)]'
+                    ? 'bg-white text-[#030712] font-semibold'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {lang === 'javascript' ? 'JS (Live)' : lang.toUpperCase()}
+                {lang === 'javascript' ? 'JS' : lang.toUpperCase()}
               </button>
             ))}
           </div>
@@ -237,7 +237,7 @@ export default function CodingInterviewPage() {
       {/* Main Coding Layout: Left Problem Statement, Right Editor & Console */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start relative z-10">
         {/* Left Column: Problem Statement & Examples */}
-        <div className="lg:col-span-5 p-6 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] backdrop-blur-2xl space-y-4 shadow-xl max-h-[82vh] overflow-y-auto">
+        <div className="lg:col-span-5 p-6 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-4 max-h-[82vh] overflow-y-auto">
           <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -302,8 +302,8 @@ export default function CodingInterviewPage() {
         {/* Right Column: Code Editor & Console */}
         <div className="lg:col-span-7 space-y-4">
           {/* Code Editor Box */}
-          <div className="rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] backdrop-blur-2xl overflow-hidden shadow-xl">
-            <div className="flex items-center justify-between px-5 py-3 bg-[#030712] border-b border-white/[0.08]">
+          <div className="rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3 bg-white/[0.02] border-b border-white/[0.07]">
               <span className="text-xs font-mono text-slate-400 font-medium">
                 Solution.{language === 'javascript' ? 'js' : language === 'python' ? 'py' : language === 'java' ? 'java' : 'cpp'}
               </span>
@@ -312,10 +312,10 @@ export default function CodingInterviewPage() {
                   type="button"
                   onClick={handleRunCode}
                   disabled={isRunning}
-                  className="px-4 py-1.5 rounded-full lumine-pill-secondary text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-1.5 rounded-full lumine-pill-secondary text-xs font-medium flex items-center gap-1.5 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 text-emerald-400 fill-current" />
-                  {isRunning ? 'Running...' : 'Run Test Cases'}
+                  {isRunning ? 'Running...' : 'Run Tests'}
                 </button>
                 <button
                   type="button"
@@ -324,7 +324,7 @@ export default function CodingInterviewPage() {
                   className="px-4 py-1.5 rounded-full lumine-pill-primary text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  {isEvaluating ? 'Evaluating with AI...' : 'Submit & AI Review'}
+                  {isEvaluating ? 'Reviewing...' : 'Submit & Review'}
                 </button>
               </div>
             </div>
@@ -335,12 +335,12 @@ export default function CodingInterviewPage() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               spellCheck={false}
-              className="w-full p-4 bg-[#030712] text-sky-100 font-mono text-xs sm:text-sm focus:outline-none leading-relaxed resize-y border-none"
+              className="w-full p-4 bg-[#030714]/85 text-sky-100 font-mono text-xs sm:text-sm focus:outline-none leading-relaxed resize-y border-none"
             />
           </div>
 
           {/* Console Output & AI Complexity Evaluation */}
-          <div className="rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] backdrop-blur-2xl p-5 sm:p-6 space-y-4 shadow-xl">
+          <div className="rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
               <div className="flex items-center gap-4">
                 <button

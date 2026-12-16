@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Bot, Sparkles, Lock, Mail, ArrowRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { useSpaNavigate } from '../utils/useSpaNavigate.js';
+import SpaLink from '../components/common/SpaLink.jsx';
+import { Sparkles, Lock, Mail, ArrowRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
   const { login, demoLogin } = useAuth();
-  const navigate = useNavigate();
+  const navigate = useSpaNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -103,7 +104,7 @@ export default function LoginPage() {
         </div>
 
         {/* Login Form */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-[#060a1d]/90 border border-white/[0.08] space-y-5 shadow-2xl backdrop-blur-2xl">
+        <div className="p-6 sm:p-8 rounded-3xl bg-white/[0.025] border border-white/[0.08] space-y-5 backdrop-blur-xl">
           {error && (
             <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
@@ -130,9 +131,9 @@ export default function LoginPage() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-medium text-slate-300">Password</label>
-                <Link to="/forgot-password" className="text-[11px] text-sky-400 hover:underline">
+                <SpaLink to="/forgot-password" className="text-[11px] text-sky-400 hover:underline">
                   Forgot password?
-                </Link>
+                </SpaLink>
               </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
@@ -167,9 +168,9 @@ export default function LoginPage() {
 
           <div className="text-center text-xs text-slate-400 pt-3 border-t border-white/[0.06]">
             Don't have an account yet?{' '}
-            <Link to="/signup" className="text-sky-400 font-semibold hover:underline">
+            <SpaLink to="/signup" className="text-sky-400 font-semibold hover:underline">
               Create an account (Sign Up)
-            </Link>
+            </SpaLink>
           </div>
         </div>
       </div>

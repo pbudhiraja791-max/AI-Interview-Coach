@@ -95,7 +95,7 @@ export default function SignupPage() {
           </button>
         </div>
 
-        <div className="p-6 sm:p-8 rounded-3xl bg-[#060a1d]/90 border border-white/[0.08] space-y-5 shadow-2xl backdrop-blur-2xl">
+        <div className="p-6 sm:p-8 rounded-3xl bg-white/[0.025] border border-white/[0.08] space-y-5 backdrop-blur-xl">
           {error && (
             <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />

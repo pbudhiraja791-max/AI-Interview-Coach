@@ -1,32 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../services/api.js';
+import SpaLink from '../components/common/SpaLink.jsx';
+import CircularProgress from '../components/common/CircularProgress.jsx';
 import {
   Bot,
   Sparkles,
-  Flame,
   Zap,
-  TrendingUp,
-  Award,
-  Calendar,
   Clock,
   ArrowRight,
-  PlusCircle,
-  FileText,
-  Briefcase,
   Code,
-  CheckCircle2,
-  AlertTriangle,
-  Play
+  Play,
+  Layers,
+  ChevronRight
 } from 'lucide-react';
-import CircularProgress from '../components/common/CircularProgress.jsx';
-import Badge from '../components/common/Badge.jsx';
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
-
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -36,7 +26,7 @@ export default function DashboardPage() {
         const res = await api.progress.getDashboard();
         setDashboardData(res.dashboard);
       } catch (err) {
-        console.warn("Failed to load live dashboard data:", err);
+        console.warn('Failed to load live dashboard data:', err);
       } finally {
         setLoading(false);
       }
@@ -44,13 +34,13 @@ export default function DashboardPage() {
     fetchDashboard();
   }, []);
 
-  const readiness = dashboardData?.user?.readinessScore || user?.readinessScore || 74;
+  const readiness = dashboardData?.user?.readinessScore || user?.readinessScore || 78;
   const breakdown = dashboardData?.user?.readinessBreakdown || user?.readinessBreakdown || {
-    technical: 82,
-    communication: 71,
-    problemSolving: 84,
-    confidence: 63,
-    clarity: 79
+    technical: 84,
+    communication: 72,
+    problemSolving: 81,
+    confidence: 68,
+    clarity: 79,
   };
 
   const getGreeting = () => {
@@ -60,280 +50,271 @@ export default function DashboardPage() {
     return 'Good evening';
   };
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 relative">
-      {/* Background celestial ambient flare */}
-      <div className="absolute top-0 right-1/4 w-[600px] h-[300px] bg-sky-500/5 blur-[120px] pointer-events-none" />
+  const skills = [
+    { label: 'Technical Knowledge', value: breakdown.technical },
+    { label: 'Communication', value: breakdown.communication },
+    { label: 'Problem Solving', value: breakdown.problemSolving },
+    { label: 'Confidence', value: breakdown.confidence },
+    { label: 'Clarity', value: breakdown.clarity },
+  ];
 
-      {/* 1. WELCOME SECTION */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#060a1d] via-[#09112e] to-[#040714] border border-white/[0.08] border-t-sky-400/30 relative overflow-hidden shadow-2xl backdrop-blur-2xl">
-        <div className="space-y-1.5 z-10">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-sky-400 flex items-center gap-1">
-              <span>✦</span> Personalized AI Interview Dashboard
-            </span>
-            <Badge variant="cyan" size="sm">{user?.targetRole || 'Full Stack Developer'}</Badge>
-          </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white">
-            {getGreeting()}, {user?.name || 'Parth'} 🚀
+  const strengths = dashboardData?.strengths || ['Java', 'OOP', 'Problem Solving', 'React'];
+  const weaknesses = dashboardData?.weaknesses || ['SQL Joins', 'STAR Stories', 'Time Complexity'];
+  const recentInterviews = dashboardData?.recentInterviews || [];
+
+  const quickLinks = [
+    { label: 'Mock Interview', to: '/interview/setup', icon: Bot },
+    { label: 'Daily Practice', to: '/practice', icon: Zap },
+    { label: 'Coding Space', to: '/coding', icon: Code },
+    { label: 'Question Bank', to: '/questions', icon: Layers },
+  ];
+
+  return (
+    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-12 space-y-8 relative">
+      {/* Subtle Top Atmospheric Wash */}
+      <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-[720px] h-[240px] bg-sky-500/[0.06] blur-[110px]" />
+
+      {/* 1. CLEAN WELCOME HEADER */}
+      <section className="hero-reveal-item flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-sky-300/85">
+            {user?.targetRole || 'Full Stack Developer'}
+          </p>
+          <h1 className="display-headline text-3xl sm:text-4xl font-bold text-white">
+            {getGreeting()}, {user?.name || 'Parth'}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300">
-            Let's make you interview-ready with personalized adaptive simulations.
+          <p className="text-sm text-slate-400">
+            Pick up where you left off or jump into a quick session.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 z-10">
-          <Link
-            to="/interview/setup"
-            className="lumine-pill-primary px-6 py-3 text-xs sm:text-sm flex items-center gap-2 group cursor-pointer"
+        <div className="flex flex-wrap items-center gap-3">
+          <SpaLink
+            to="/practice"
+            className="lumine-pill-secondary px-5 py-2.5 text-xs sm:text-sm inline-flex items-center gap-2"
           >
-            <Bot className="w-4 h-4" />
+            Quick Drill
+          </SpaLink>
+          <SpaLink
+            to="/interview/setup"
+            className="lumine-pill-primary px-6 py-2.5 text-xs sm:text-sm inline-flex items-center gap-1.5 group"
+          >
             Start Mock Interview
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </Link>
+            <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+          </SpaLink>
         </div>
+      </section>
 
-        {/* Ambient subtle glow */}
-        <div className="absolute right-0 top-0 w-80 h-full bg-gradient-to-l from-sky-500/10 to-transparent pointer-events-none" />
-      </div>
-
-      {/* 2. READINESS SCORE & 5-DIMENSION BREAKDOWN */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: Big Circular Progress */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] backdrop-blur-2xl flex flex-col items-center justify-center text-center space-y-4 shadow-xl">
-          <div className="flex items-center justify-between w-full border-b border-white/[0.06] pb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-              Job Readiness Score
-            </span>
-            <Badge variant="success" size="sm">Active Calibration</Badge>
+      {/* 2. READINESS & SKILL OVERVIEW */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 stagger-group">
+        {/* Overall Readiness Ring */}
+        <div className="hero-reveal-item lg:col-span-4 p-7 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl flex flex-col items-center justify-between text-center space-y-5">
+          <div className="w-full flex items-center justify-between">
+            <h2 className="text-sm font-medium text-slate-200">Overall Readiness</h2>
+            <span className="text-xs text-slate-400">Target 85%</span>
           </div>
 
           <div className="py-2">
             <CircularProgress
               value={readiness}
-              size={170}
-              strokeWidth={12}
-              label="Interview Readiness"
-              sublabel="Target: 85%+"
-              color={readiness >= 80 ? 'emerald' : readiness >= 70 ? 'cyan' : 'amber'}
+              size={168}
+              strokeWidth={9}
+              label="Readiness"
+              color={readiness >= 80 ? 'emerald' : 'cyan'}
             />
           </div>
 
-          <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
-            Your readiness score is synthesized dynamically from technical accuracy, communication pace, and STAR answer depth across your interview history.
+          <p className="text-xs text-slate-400 leading-relaxed max-w-[230px]">
+            Updates automatically as you finish mock rounds and practice drills.
           </p>
         </div>
 
-        {/* Right: 5-Metric Breakdown */}
-        <div className="lg:col-span-2 p-6 sm:p-8 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] backdrop-blur-2xl space-y-4 shadow-xl flex flex-col justify-between">
-          <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
-            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-sky-400" />
-              Comprehensive Capability Breakdown
-            </h3>
-            <span className="text-xs text-slate-400">5-Metric Assessment</span>
+        {/* Clean 5-Bar Breakdown */}
+        <div className="hero-reveal-item lg:col-span-8 p-7 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl flex flex-col justify-between space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-medium text-slate-200">Skill Overview</h2>
+            <SpaLink
+              to="/progress"
+              className="text-xs text-sky-300/90 hover:text-white transition-colors inline-flex items-center gap-1"
+            >
+              Details <ArrowRight className="w-3.5 h-3.5" />
+            </SpaLink>
           </div>
 
-          <div className="space-y-3.5">
-            {[
-              { label: 'Technical Knowledge', value: breakdown.technical, color: 'from-sky-400 to-blue-500', desc: 'Core algorithms, runtime mechanisms, architecture' },
-              { label: 'Communication & Delivery', value: breakdown.communication, color: 'from-cyan-400 to-teal-400', desc: 'Speaking pace (WPM), minimal filler words, poise' },
-              { label: 'Problem Solving & Trade-offs', value: breakdown.problemSolving, color: 'from-emerald-400 to-emerald-500', desc: 'Edge-case handling, distributed trade-offs' },
-              { label: 'Confidence & Spoken Indicators', value: breakdown.confidence, color: 'from-amber-400 to-amber-500', desc: 'Minimal long pauses, concise direct assertions' },
-              { label: 'Clarity & STAR Structure', value: breakdown.clarity, color: 'from-blue-400 to-indigo-500', desc: 'Situation, Task, personal Action, business Result' }
-            ].map((metric) => (
-              <div key={metric.label} className="space-y-1">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-slate-200">{metric.label}</span>
-                  <span className="font-mono text-white">{metric.value}%</span>
+          <div className="space-y-4">
+            {skills.map((metric) => (
+              <div key={metric.label} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs sm:text-[13px]">
+                  <span className="text-slate-200 font-medium">{metric.label}</span>
+                  <span className="text-slate-300 font-medium tabular-nums">
+                    {metric.value}%
+                  </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[#030712] border border-white/[0.06] overflow-hidden">
+                <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
                   <div
-                    className={`h-full rounded-full bg-gradient-to-r ${metric.color} transition-all duration-700`}
-                    style={{ width: `${metric.value}%` }}
+                    className="h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-400 transition-all duration-700"
+                    style={{ width: `${Math.min(100, Math.max(0, metric.value))}%` }}
                   />
                 </div>
-                <p className="text-[10px] text-slate-400">{metric.desc}</p>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* 3. DAILY RECOMMENDED PRACTICE & WEAKNESSES */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Daily Recommendation Banner */}
-        <div className="md:col-span-2 p-6 sm:p-7 rounded-3xl bg-gradient-to-tr from-[#060a1d] via-[#08102b] to-[#040714] border border-white/[0.08] border-t-sky-400/25 space-y-4 shadow-xl backdrop-blur-2xl">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              AI Recommended Daily Practice
+      {/* 3. TODAY'S FOCUS & STRENGTHS */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 stagger-group">
+        {/* Today's Recommendation */}
+        <div className="hero-reveal-item lg:col-span-7 p-7 rounded-3xl bg-gradient-to-br from-sky-500/[0.07] via-white/[0.025] to-transparent border border-white/[0.08] backdrop-blur-xl flex flex-col justify-between space-y-5">
+          <div className="space-y-2.5">
+            <div className="inline-flex items-center gap-2 text-xs font-medium text-sky-300">
+              <Sparkles className="w-3.5 h-3.5" />
+              Today&apos;s Focus
             </div>
-            <Badge variant="warning" size="sm">High Priority</Badge>
-          </div>
-          <div>
-            <h4 className="text-base font-semibold text-white">
-              {dashboardData?.dailyRecommendation?.title || "Practice 5 SQL optimization questions today."}
-            </h4>
-            <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-              {dashboardData?.dailyRecommendation?.subtitle || "Targeting your identified weakness in Database Indexing and query plan analysis."}
+            <h3 className="text-lg sm:text-xl font-semibold text-white leading-snug">
+              {dashboardData?.dailyRecommendation?.title ||
+                'Practice 5 SQL optimization questions today.'}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-xl">
+              {dashboardData?.dailyRecommendation?.subtitle ||
+                'A short focused drill to sharpen your query analysis and indexing clarity.'}
             </p>
           </div>
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <Link
+
+          <div>
+            <SpaLink
               to="/practice"
-              className="lumine-pill-primary px-5 py-2.5 text-xs font-semibold flex items-center gap-1.5"
+              className="lumine-pill-primary px-5 py-2.5 text-xs font-semibold inline-flex items-center gap-2"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               Start 10-Min Drill
-            </Link>
+            </SpaLink>
           </div>
         </div>
 
-        {/* Strengths & Weaknesses Tags */}
-        <div className="p-6 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] backdrop-blur-2xl space-y-4 shadow-xl">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-            Diagnosed Skill Matrix
-          </h3>
-          <div className="space-y-3">
-            <div>
-              <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1 mb-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Top Strengths
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {(dashboardData?.strengths || ["Java", "OOP", "Problem Solving", "React"]).map((s, idx) => (
-                  <Badge key={idx} variant="success" size="sm">{s}</Badge>
+        {/* Minimal Focus Tags */}
+        <div className="hero-reveal-item lg:col-span-5 p-7 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-5">
+          <h2 className="text-sm font-medium text-slate-200">Focus Areas</h2>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <p className="text-xs text-slate-400">Strengths</p>
+              <div className="flex flex-wrap gap-2">
+                {strengths.map((item, idx) => (
+                  <span
+                    key={idx}
+                    className="px-3 py-1 rounded-full text-xs text-slate-200 bg-white/[0.05] border border-white/[0.08]"
+                  >
+                    {item}
+                  </span>
                 ))}
               </div>
             </div>
-            <div className="pt-1">
-              <span className="text-[11px] font-semibold text-amber-400 flex items-center gap-1 mb-1.5">
-                <AlertTriangle className="w-3.5 h-3.5" /> Areas to Improve
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {(dashboardData?.weaknesses || ["SQL Joins", "STAR Stories", "Time Complexity"]).map((w, idx) => (
-                  <Badge key={idx} variant="warning" size="sm">{w}</Badge>
+
+            <div className="space-y-2">
+              <p className="text-xs text-slate-400">To Improve</p>
+              <div className="flex flex-wrap gap-2">
+                {weaknesses.map((item, idx) => (
+                  <span
+                    key={idx}
+                    className="px-3 py-1 rounded-full text-xs text-sky-200 bg-sky-500/[0.08] border border-sky-400/20"
+                  >
+                    {item}
+                  </span>
                 ))}
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* 4. RECENT INTERVIEWS & QUICK LAUNCHPAD */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Interviews Table */}
-        <div className="lg:col-span-2 p-6 sm:p-7 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] backdrop-blur-2xl space-y-4 shadow-xl">
-          <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
-            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-sky-400" />
-              Recent Mock Interviews
-            </h3>
-            <Link to="/interview/setup" className="text-xs text-sky-400 hover:underline flex items-center gap-1">
-              <PlusCircle className="w-3.5 h-3.5" />
+      {/* 4. RECENT SESSIONS & QUICK ACCESS */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 stagger-group">
+        {/* Recent Mock Sessions */}
+        <div className="hero-reveal-item lg:col-span-8 p-7 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-medium text-slate-200 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-sky-300/80" />
+              Recent Sessions
+            </h2>
+            <SpaLink
+              to="/interview/setup"
+              className="text-xs text-sky-300/90 hover:text-white transition-colors"
+            >
               New Session
-            </Link>
+            </SpaLink>
           </div>
 
-          {dashboardData?.recentInterviews && dashboardData.recentInterviews.length > 0 ? (
-            <div className="space-y-2.5">
-              {dashboardData.recentInterviews.map((intv) => (
+          {loading ? (
+            <div className="py-10 text-center text-xs text-slate-400">Loading sessions...</div>
+          ) : recentInterviews.length > 0 ? (
+            <div className="divide-y divide-white/[0.06]">
+              {recentInterviews.map((intv) => (
                 <div
                   key={intv._id}
-                  className="p-4 rounded-2xl bg-[#030712] border border-white/[0.06] hover:border-sky-400/30 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-white">{intv.role}</span>
-                      <Badge variant="cyan" size="sm">{intv.interviewType}</Badge>
-                      <span className="text-[10px] text-slate-500">
-                        {new Date(intv.createdAt).toLocaleDateString()}
-                      </span>
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-sm font-medium text-white">{intv.role}</span>
+                      <span className="text-[11px] text-slate-400">{intv.interviewType}</span>
                     </div>
-                    <p className="text-[11px] text-slate-400">
-                      {intv.questions?.length || 0} questions answered • {intv.durationMinutes || 20} min session
+                    <p className="text-xs text-slate-500">
+                      {intv.questions?.length || 0} questions ·{' '}
+                      {new Date(intv.createdAt).toLocaleDateString()}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <span className="text-[10px] text-slate-400 uppercase font-mono">Score</span>
-                      <p className="text-sm font-bold font-mono text-emerald-400">
-                        {intv.overallEvaluation?.overallScore || 82}%
-                      </p>
-                    </div>
-                    <Link
+                  <div className="flex items-center gap-4">
+                    <span className="text-sm font-semibold text-white tabular-nums">
+                      {intv.overallEvaluation?.overallScore || 82}%
+                    </span>
+                    <SpaLink
                       to={`/interview/${intv._id}/results`}
-                      className="px-3.5 py-1.5 rounded-full lumine-pill-secondary text-xs font-medium"
+                      className="px-4 py-1.5 rounded-full lumine-pill-secondary text-xs"
                     >
                       View Report
-                    </Link>
+                    </SpaLink>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="py-8 text-center text-xs text-slate-400">
-              No interview sessions completed yet.{' '}
-              <Link to="/interview/setup" className="text-sky-400 font-bold hover:underline">
-                Take your first mock interview now!
-              </Link>
+            <div className="py-10 text-center space-y-2">
+              <p className="text-sm text-slate-400">No interview sessions completed yet.</p>
+              <SpaLink
+                to="/interview/setup"
+                className="inline-block text-xs font-medium text-sky-300 hover:text-white transition-colors"
+              >
+                Start your first mock interview →
+              </SpaLink>
             </div>
           )}
         </div>
 
-        {/* Quick Launch Tools */}
-        <div className="p-6 sm:p-7 rounded-3xl bg-[#060a1d]/85 border border-white/[0.08] backdrop-blur-2xl space-y-3.5 shadow-xl flex flex-col justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-            Preparation Launchpad
-          </h3>
+        {/* Quick Actions */}
+        <div className="hero-reveal-item lg:col-span-4 p-7 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-4">
+          <h2 className="text-sm font-medium text-slate-200">Quick Access</h2>
           <div className="space-y-2">
-            <Link
-              to="/interview/setup"
-              className="p-3.5 rounded-2xl bg-[#030712] border border-white/[0.06] hover:border-sky-400/30 transition-all flex items-center justify-between group"
-            >
-              <div className="flex items-center gap-2.5">
-                <Bot className="w-4 h-4 text-sky-400" />
-                <span className="text-xs font-medium text-white">Adaptive Mock Interview</span>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white transition-colors" />
-            </Link>
-
-            <Link
-              to="/practice"
-              className="p-3.5 rounded-2xl bg-[#030712] border border-white/[0.06] hover:border-sky-400/30 transition-all flex items-center justify-between group"
-            >
-              <div className="flex items-center gap-2.5">
-                <Zap className="w-4 h-4 text-amber-400" />
-                <span className="text-xs font-medium text-white">Topic Drills & Practice</span>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white transition-colors" />
-            </Link>
-
-            <Link
-              to="/coding"
-              className="p-3.5 rounded-2xl bg-[#030712] border border-white/[0.06] hover:border-sky-400/30 transition-all flex items-center justify-between group"
-            >
-              <div className="flex items-center gap-2.5">
-                <Code className="w-4 h-4 text-emerald-400" />
-                <span className="text-xs font-medium text-white">Live Coding Studio</span>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white transition-colors" />
-            </Link>
-
-            <Link
-              to="/questions"
-              className="p-3.5 rounded-2xl bg-[#030712] border border-white/[0.06] hover:border-sky-400/30 transition-all flex items-center justify-between group"
-            >
-              <div className="flex items-center gap-2.5">
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <span className="text-xs font-medium text-white">Curated Question Bank</span>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white transition-colors" />
-            </Link>
+            {quickLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <SpaLink
+                  key={item.label}
+                  to={item.to}
+                  className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.06] hover:border-white/[0.14] transition-all flex items-center justify-between group"
+                >
+                  <span className="flex items-center gap-3 text-xs sm:text-sm font-medium text-slate-200 group-hover:text-white">
+                    <Icon className="w-4 h-4 text-sky-300/85" />
+                    {item.label}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                </SpaLink>
+              );
+            })}
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

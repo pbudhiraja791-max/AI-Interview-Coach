@@ -1,27 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { api } from '../services/api.js';
-import {
-  Settings,
-  Key,
-  Sliders,
-  Sparkles,
-  ShieldCheck,
-  Check,
-  Info,
-  Server,
-  Zap,
-  Cpu,
-  Layers
-} from 'lucide-react';
-import Badge from '../components/common/Badge.jsx';
+import { Key, ShieldCheck, Check, Sparkles } from 'lucide-react';
 
 export default function SettingsPage() {
-  const {
-    apiKey,
-    saveApiKey
-  } = useTheme();
-
+  const { apiKey, saveApiKey } = useTheme();
   const [inputKey, setInputKey] = useState(apiKey);
   const [isSaved, setIsSaved] = useState(false);
   const [healthInfo, setHealthInfo] = useState(null);
@@ -32,7 +15,7 @@ export default function SettingsPage() {
         const res = await api.checkHealth();
         setHealthInfo(res);
       } catch (e) {
-        console.warn("Health check error:", e);
+        console.warn('Health check error:', e);
       }
     }
     checkBackend();
@@ -46,112 +29,83 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      {/* Header */}
-      <div className="space-y-1.5 border-b border-slate-800 pb-5">
-        <div className="flex items-center gap-2">
-          <Badge variant="cyan">Configuration & AI Engine</Badge>
-          <span className="text-xs text-slate-400">Settings</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-          System & AI Settings
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-400">
-          Configure live Gemini API keys, demo mode fallbacks, and AI engine model diagnostics.
-        </p>
-      </div>
+    <div className="max-w-4xl mx-auto px-5 sm:px-8 py-10 sm:py-12 space-y-8 relative">
+      <div className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-[680px] h-[220px] bg-sky-500/[0.06] blur-[110px]" />
 
-      {/* Backend Status Banner */}
-      <div className="p-5 rounded-2xl glass-card border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
-            <Server className="w-5 h-5" />
+      <section className="hero-reveal-item space-y-2">
+        <p className="text-xs font-medium text-sky-300/85">Settings</p>
+        <h1 className="display-headline text-3xl sm:text-4xl font-bold text-white">
+          Preferences
+        </h1>
+        <p className="text-sm text-slate-400">
+          Connect an optional Gemini API key or stay on built-in offline practice mode.
+        </p>
+      </section>
+
+      {/* Engine Status */}
+      <section className="hero-reveal-item p-5 sm:p-6 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-2xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-300 shrink-0">
+            <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white">AI Engine Status</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            </div>
-            <p className="text-xs text-slate-300 mt-0.5">
-              {healthInfo?.aiMode || 'Smart AI Fallback Engine (Demo Mode Active)'}
+            <p className="text-sm font-medium text-white">Coach Status</p>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {healthInfo?.aiMode || 'Built-in Practice Engine Ready'}
             </p>
           </div>
         </div>
-        <Badge variant="success" size="md">Online & Ready</Badge>
-      </div>
+        <span className="inline-flex items-center gap-2 text-xs font-medium text-emerald-300">
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          Online
+        </span>
+      </section>
 
-      {/* 1. Gemini API Key Configuration */}
-      <div className="p-6 sm:p-8 rounded-2xl glass-card border border-slate-800 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Key className="w-4 h-4 text-indigo-400" />
-            <h3 className="text-sm font-bold text-white">Google Gemini API Key (Optional)</h3>
-          </div>
-          <Badge variant={apiKey ? 'success' : 'default'} size="sm">
-            {apiKey ? 'Live API Configured' : 'Using Smart Fallback'}
-          </Badge>
+      {/* Optional Gemini Key */}
+      <section className="hero-reveal-item p-6 sm:p-8 rounded-3xl bg-white/[0.025] border border-white/[0.07] backdrop-blur-xl space-y-5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-medium text-white flex items-center gap-2">
+            <Key className="w-4 h-4 text-sky-300" />
+            Gemini API Key (Optional)
+          </h2>
+          <span className="text-xs text-slate-400">
+            {apiKey ? 'Custom key active' : 'Built-in mode'}
+          </span>
         </div>
 
-        <p className="text-xs text-slate-300 leading-relaxed">
-          If provided, all adaptive questions, answer evaluations, and STAR analyses will be powered by your live Gemini API model. If left blank, the platform runs in full <b>Smart Offline Demo Mode</b> with zero rate limits.
+        <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          Add your own Google Gemini key to generate live dynamic follow-ups, or leave this blank to practice offline with no limits.
         </p>
 
-        <form onSubmit={handleSaveKey} className="space-y-3">
-          <div className="relative">
-            <input
-              type="password"
-              value={inputKey}
-              onChange={(e) => setInputKey(e.target.value)}
-              placeholder="AIzaSy..."
-              className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-xs font-mono focus:outline-none focus:border-indigo-500"
-            />
-          </div>
+        <form onSubmit={handleSaveKey} className="space-y-4">
+          <input
+            type="password"
+            value={inputKey}
+            onChange={(e) => setInputKey(e.target.value)}
+            placeholder="AIzaSy..."
+            className="w-full px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-slate-100 text-xs sm:text-sm focus:outline-none focus:border-sky-400/50"
+          />
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1 text-[11px] text-slate-400">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Keys are stored strictly locally in your browser's session storage.</span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 text-xs text-slate-400">
+              <ShieldCheck className="w-3.5 h-3.5 text-sky-300" />
+              <span>Stored locally in your browser only.</span>
             </div>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-glow-primary transition-all flex items-center gap-1.5"
+              className="lumine-pill-primary px-6 py-2 text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              {isSaved ? 'Key Saved!' : 'Save Key'}
+              {isSaved ? (
+                <>
+                  <Check className="w-3.5 h-3.5" /> Saved
+                </>
+              ) : (
+                'Save Key'
+              )}
             </button>
           </div>
         </form>
-      </div>
-
-      {/* 2. AI Model & Evaluation Architecture */}
-      <div className="p-6 sm:p-8 rounded-2xl glass-card border border-slate-800 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Cpu className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-sm font-bold text-white">Evaluation Architecture & Reasoning Models</h3>
-          </div>
-          <Badge variant="cyan" size="sm">Gemini 2.5 Flash</Badge>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-            <span className="font-bold text-white flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-amber-400" /> Adaptive Question Generator
-            </span>
-            <p className="text-slate-400 leading-relaxed">
-              Analyzes candidate answers, adjusts difficulty across 3 levels, and pivots dynamically across domains without repeating questions.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-            <span className="font-bold text-white flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-400" /> Bar Raiser Scoring Rubric
-            </span>
-            <p className="text-slate-400 leading-relaxed">
-              Deconstructs candidate responses across Technical Knowledge, Clarity, Relevance, Depth, and STAR Behavioral framework.
-            </p>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }
